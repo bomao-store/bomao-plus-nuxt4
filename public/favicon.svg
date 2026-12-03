@@ -1,0 +1,25 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="200" viewBox="0 0 1000 1000">
+    <defs>
+        <style>
+            .cls-1, .cls-2 {
+            fill: #fff;
+            }
+
+            .cls-1 {
+            filter: url(#filter);
+            }
+
+            .cls-2 {
+            fill-rule: evenodd;
+            }
+        </style>
+        <filter id="filter" x="0" y="0" width="1000" height="1000" filterUnits="userSpaceOnUse">
+            <feImage preserveAspectRatio="none" x="0" y="0" width="1000" height="1000" result="image" xlink:href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMTAwMCIgaGVpZ2h0PSIxMDAwIiB2aWV3Qm94PSIwIDAgMTAwMCAxMDAwIj4KICA8ZGVmcz4KICAgIDxzdHlsZT4KICAgICAgLmNscy0xIHsKICAgICAgICBmaWxsOiB1cmwoI2xpbmVhci1ncmFkaWVudCk7CiAgICAgIH0KICAgIDwvc3R5bGU+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImxpbmVhci1ncmFkaWVudCIgeDE9Ijc4OC42NzUiIHkxPSIxMDAwIiB4Mj0iMjExLjMyNSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjY2YjIiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNTMxZGFiIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogIDwvZGVmcz4KICA8cmVjdCBjbGFzcz0iY2xzLTEiIHdpZHRoPSIxMDAwIiBoZWlnaHQ9IjEwMDAiLz4KPC9zdmc+Cg=="/>
+            <feComposite result="composite" operator="in" in2="SourceGraphic"/>
+            <feBlend result="blend" in2="SourceGraphic"/>
+        </filter>
+    </defs>
+    <rect id="tb666666.com" class="cls-1" width="1000" height="1000"/>
+    <path id="tb666666.com-2" data-name="tb666666.com" class="cls-2" d="M493.448,273.139q-7.493-22.479-39.962-19.981-42.5,10.01-69.933,34.966-17.5,20.02-87.416,174.833-10.011,17.5-12.489,24.976-10.01,14.986-17.483,12.489-10.01,0-14.985-17.484-5.036-29.971-9.991-97.407-5.034-64.918-7.493-94.909-5.034-39.923-47.454-37.464-29.971,2.517-89.915,49.952-14.986,20.02,5,29.971,22.478-4.976,24.976,14.986,4.976,39.981,14.985,109.895,4.977,44.957,7.493,67.436,17.445,104.9,84.919,82.421Q191.2,700.251,176.251,737.7q-10.01,62.4,54.948,52.45a487.163,487.163,0,0,0,84.919-37.464c5-3.356,7.492-6.674,7.492-9.991,1.639-3.356,0-5-5-5s-7.493-.859-7.493-2.5c1.639-1.678,5.815-4.175,12.488-7.492,6.635-5,9.991-9.171,9.991-12.489-1.678-3.356-5.854-4.175-12.488-2.5q-10.011,0-7.493-12.488,82.421-194.814,174.833-372.145,19.962-29.971,5-54.947h0ZM849.109,435.484Q871.588,358.1,881.578,318.1q12.468-39.924,0-52.45-20.02-19.962-42.459-14.986-44.958,12.527-72.431,32.469-17.5,22.479-5,29.971,14.985,7.494,9.99,22.479-5.034,17.5-14.986,52.45Q749.2,418,744.209,435.484H634.314Q659.252,358.1,666.783,318.1q12.47-34.947,0-52.45-20.019-19.962-42.459-14.986a283.247,283.247,0,0,0-64.938,27.474,29.134,29.134,0,0,0-7.493,5q-17.5,22.479-5,29.971,14.985,7.494,9.99,22.479a2893.536,2893.536,0,0,1-107.4,334.68c-3.356,8.352-2.5,14.167,2.5,17.484q9.952,5.034,19.981-7.493,14.986-12.469,17.484,0-2.518,20.019,24.976,5,49.932-32.43,62.44-62.44,17.445-47.416,32.469-102.4H719.233q-20.02,59.943-54.947,149.857c-3.357,8.352-2.5,14.167,2.5,17.484q9.951,5.034,19.981-7.493,14.986-12.469,17.483,0-2.517,20.019,24.977,5,49.932-29.971,59.942-64.938,12.47-27.455,34.967-99.9,39.923-4.976,52.45-42.459l2.5-2.5q7.492-17.444,14.985-22.478c5-3.317,7.493-6.634,7.493-9.991-1.678-5-5-7.492-9.99-7.492h-42.46Z"/>
+</svg>

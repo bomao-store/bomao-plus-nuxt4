@@ -1,0 +1,7 @@
+/*
+ * Nuxt 4.7 会把模板里的 Vant 组件编译成静态 import，
+ * @vant/nuxt 1.0.7 的按需样式注入只识别 resolveComponent("van-image")，
+ * 导致 van-image 等组件的样式不再被引入。
+ * 这里统一引入 Vant 完整样式，保证所有组件（含动态调用的 Toast/Dialog）都有 CSS。
+ */
+@import 'vant/lib/index.css';

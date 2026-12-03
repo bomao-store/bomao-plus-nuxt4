@@ -1,0 +1,367 @@
+@import './transition/index.less';
+
+:root {
+  --bomaos-background-color: #fff;
+  --bomaos-surface-soft: #fafafa;
+  --bomaos-video-placeholder: #eaeaea;
+  --bomaos-shipping-urgent: red;
+  --bomaos-back: #f7f7f7;
+  --bomaos-border-color: 1px solid #f0f0f0;
+  --bomaos-color-primary: #F56C6C;
+  --bomaos-color-primary-border: #F56C6C6b;
+  --bomaos-color-link: #F56C6C;
+  --bomaos-color-danger: #F56C6C;
+  --bomaos-color-1: rgba(245, 108, 108, 0.16);
+  --bomaos-color-2: rgba(245, 108, 108, 0.05);
+  --bomaos-color-3: rgba(0, 0, 0, 0.05);
+
+  --bomaos-background-transparent-1: rgba(0, 0, 0, 0.1);
+  --bomaos-background-transparent-2: rgba(0, 0, 0, 0.2);
+  --bomaos-background-transparent-3: rgba(0, 0, 0, 0.3);
+  --bomaos-background-transparent-4: rgba(0, 0, 0, 0.4);
+  --bomaos-background-transparent-5: rgba(0, 0, 0, 0.5);
+  --bomaos-background-transparent-6: rgba(0, 0, 0, 0.6);
+  --bomaos-background-transparent-7: rgba(0, 0, 0, 0.7);
+  --bomaos-background-transparent-8: rgba(0, 0, 0, 0.8);
+  --bomaos-background-transparent-9: rgba(0, 0, 0, 0.9);
+
+  --bomaos-color-dark: #222;
+  --bomaos-text-color: #414141;
+  --bomaos-text-color-2: #707070;
+  --bomaos-text-color-3: #4d4d4d;
+  --bomaos-active-color: #3a3a3c;
+  --bomaos-background: #000;
+  --bomaos-background-2: #1c1c1e;
+  --bomaos-background-3: #37363b;
+  --bomaos-black: #000;
+  --bomaos-white: #fff;
+  --bomaos-gray-1: #f8f8f8;
+  --bomaos-gray-2: #f4f4f4;
+  --bomaos-gray-3: #f3f3f3;
+  --bomaos-gray-4: #dfdfdf;
+  --bomaos-gray-5: #cccccc;
+  --bomaos-gray-6: #989898;
+  --bomaos-gray-7: #656565;
+  --bomaos-gray-8: #333333;
+  --bomaos-gray-9: #1e1e1e;
+  --bomaos-gray-10: #131313;
+
+  --gray-text-color: #4b5563;
+  --purple-bg-light: rgba(245, 108, 108, 0.1);
+  --gray-secondary-text-color: #6b7280;
+  --red-bg: #ef4444;
+
+  /* 色彩 */
+  --bomaos-edg-color: #ef977b;
+  --bomaos-edg-color-1: #ff5722;
+  --bomaos-edg-color-2: #8bc34a;
+  --bomaos-edg-color-3: #4caf50;
+  --bomaos-edg-color-5: #ff66b2;
+  --bomaos-edg-color-6: #fe8aff;
+  --bomaos-edg-color-7: #ffcc00;
+
+  --bg-gradient-from: #F56C6C;
+  --bg-gradient-to: #D94F4F;
+  --p-surface-0: #ffffff;
+  --blue-card-shadow: 0px 59px 16px -8px rgba(146, 115, 198, 0), 0px 38px 15px -8px rgba(146, 115, 198, 0.01), 0px 21px 13px -8px rgba(146, 115, 198, 0.04), 0px 9px 9px -4px rgba(146, 115, 198, 0.07), 0px 2px 5px 0px rgba(120, 149, 206, .08);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --gradient-background: linear-gradient(180deg, var(--bg-gradient-from) 0%, var(--bg-gradient-to) 100%);
+}
+
+/* ==========================================================================
+   深色主题：IntelliJ IDEA Darcula 色调
+   浅色主题保持原有变量不变
+   ========================================================================== */
+html.van-theme-dark {
+  color-scheme: dark;
+
+  /* 页面 / 面板 */
+  --bomaos-background-color: #2b2b2b; /* 卡片、头部等表面 */
+  --bomaos-surface-soft: #313335; /* 卡片内的浅色小块 */
+  --bomaos-video-placeholder: #1e1f22;
+  --bomaos-shipping-urgent: #ff6b6b;
+  --bomaos-back: #1e1f22; /* 页面底色 */
+  --bomaos-border-color: 1px solid #45494a;
+
+  /* 主色：品牌红 */
+  --bomaos-color-primary: #F56C6C;
+  --bomaos-color-primary-border: #F56C6C6b;
+  --bomaos-color-link: #F56C6C;
+  --bomaos-color-danger: #F56C6C;
+  --bomaos-color-1: rgba(245, 108, 108, 0.24);
+  --bomaos-color-2: rgba(245, 108, 108, 0.14);
+  --bomaos-color-3: rgba(255, 255, 255, 0.06);
+
+  /* 文本 */
+  --bomaos-color-dark: #bbbbbb;
+  --bomaos-text-color: #a9b7c6;
+  --bomaos-text-color-2: #9da9b5;
+  --bomaos-text-color-3: #a9b7c6;
+  --bomaos-active-color: #45494a;
+  --bomaos-background-2: #1e1f22;
+  --bomaos-background-3: #3c3f41;
+
+  /* 灰阶：浅色主题里越深，深色主题里越浅 */
+  --bomaos-gray-1: #313335;
+  --bomaos-gray-2: #3c3f41;
+  --bomaos-gray-3: #45494a;
+  --bomaos-gray-4: #4e5254;
+  --bomaos-gray-5: #5a5e60;
+  --bomaos-gray-6: #808080;
+  --bomaos-gray-7: #9aa7b4;
+  --bomaos-gray-8: #bbbbbb;
+  --bomaos-gray-9: #d8dee9;
+  --bomaos-gray-10: #dfe1e5;
+
+  --gray-text-color: #a9b7c6;
+  --purple-bg-light: rgba(245, 108, 108, 0.16);
+  --gray-secondary-text-color: #9da9b5;
+  --red-bg: #db5c5c;
+
+  --bg-gradient-from: #F78989;
+  --bg-gradient-to: #A83B3B;
+  --p-surface-0: #2b2b2b;
+  --blue-card-shadow: none;
+
+  /* Vant 深色变量向 IDEA 色调靠拢 */
+  --van-background: #1e1f22;
+  --van-background-2: #2b2b2b;
+  --van-background-3: #3c3f41;
+  --van-text-color: #a9b7c6;
+  --van-text-color-2: #9da9b5;
+  --van-text-color-3: #808080;
+  --van-border-color: #45494a;
+  --van-active-color: #45494a;
+
+  &.dark .markdown-body {
+    --color-canvas-default: transparent;
+    --color-canvas-subtle: #1e1f22;
+    --color-border-default: #45494a;
+    --color-border-muted: #3c3f41;
+    --color-neutral-muted: rgba(110, 118, 129, 0.4);
+    --color-fg-default: #a9b7c6;
+    --color-fg-muted: #9da9b5;
+    --color-fg-subtle: #808080;
+    --color-accent-fg: #6897bb;
+    --color-danger-fg: #F56C6C;
+
+    .highlight pre,
+    pre {
+      background-color: #282c34;
+      /* 代码块外框在深色下不能继续用浅色描边 */
+      border-color: #45494a;
+    }
+
+    .code-block-header {
+      border-bottom-color: #45494a;
+      color: var(--bomaos-gray-6);
+    }
+
+    blockquote {
+      color: var(--bomaos-gray-7);
+      background: var(--bomaos-surface-soft);
+    }
+  }
+
+  .doro-form-item div .summary {
+    background-color: var(--bomaos-gray-1);
+    border-color: var(--bomaos-gray-3);
+  }
+
+  /* 支付预览弹窗（WeUI 复制样式）里的黑色说明文字 */
+  .weui-form-preview__label,
+  .weui-form-preview__bds,
+  .weui-form-preview__labels,
+  .weui-form-preview__values,
+  .weui-form-preview__buttom {
+    color: var(--bomaos-gray-7) !important;
+  }
+}
+
+/* 主题快照期间禁用 CSS 过渡，避免截到颜色过渡到一半的画面 */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition: none !important;
+}
+
+/* 遮挡默认的淡入淡出，让新主题用 clip-path 圆形扩散出现（B 站式切换） */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* 切回浅色时把旧（深色）快照放到上层并收缩，形成“深色收回按钮”的效果 */
+html.theme-to-light::view-transition-old(root) {
+  z-index: 9999;
+}
+
+html.theme-to-light::view-transition-new(root) {
+  z-index: 1;
+}
+
+dd, dl, h1, h3, h4, p, ul {
+  padding: 0;
+  margin: 0;
+}
+
+.bomaos-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+
+  .bomaos-col {
+    display: block;
+  }
+}
+
+.doro-form-item {
+  margin-bottom: 17px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+  .label {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .title {
+      &::before {
+        display: inline-block;
+        margin-inline-end: 4px;
+        color: #ff4d4f;
+        font-size: 14px;
+        font-family: SimSun, sans-serif;
+        line-height: 1;
+        content: "*";
+      }
+    }
+
+  }
+
+  div {
+    .summary {
+      background-color: #f8f8f8;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      white-space: pre-wrap; /* 保留空白符，允许自动换行 */
+      overflow-wrap: break-word; /* 长内容强制换行 */
+      word-break: break-all; /* 必要时在字符间换行 */
+    }
+  }
+}
+
+.ant-popover {
+  z-index: 10 !important;
+}
+
+/* 在 mobile 中使用 */
+@media (max-width: 768px) {
+  /* 移动端特定样式 */
+  html, body {
+    background-color: var(--bomaos-back);
+    line-height: 1.15;
+  }
+
+  .crisp-client .cc-tlyw[data-full-view=true] .cc-kxkl .cc-nsge {
+    display: none !important;
+  }
+
+  .crisp-client #crisp-chatbox div a {
+    display: none !important;
+  }
+
+  #crisp-chatbox .cc-nsge {
+    display: none !important;
+  }
+
+  .boniu-card {
+    padding: 15px;
+    background-color: var(--bomaos-background-color);
+  }
+
+  .n-card {
+    border-radius: 0;
+  }
+
+  .n-input__prefix {
+    margin-right: 10px !important;
+  }
+
+  .n-card__action {
+    background-color: var(--bomaos-background-color) !important;
+    border-top: var(--bomaos-border-color);
+    padding: 20px !important;
+  }
+}
+
+/* 在 desktop 中使用 */
+@media (min-width: 769px) {
+  /* 桌面端特定样式 */
+  html, body {
+    background-color: var(--bomaos-back);
+    line-height: 1.15;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  .container {
+    margin: 0 auto;
+    width: 1000px !important;
+  }
+
+  .n-card {
+    border-radius: 5px;
+  }
+
+  .n-input__prefix {
+    margin-right: 10px !important;
+  }
+
+  .n-card__action {
+    background-color: var(--bomaos-background-color) !important;
+    border-top: var(--bomaos-border-color);
+    padding: 20px !important;
+  }
+
+  .n-dialog__close {
+    margin: 17px 17px 0 0 !important;
+  }
+
+  .sticky {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 113px;
+  }
+
+  .crisp-client .cc-tlyw[data-full-view=true] .cc-kxkl .cc-nsge {
+    display: none !important;
+  }
+
+  .crisp-client #crisp-chatbox div a {
+    display: none !important;
+  }
+
+  #crisp-chatbox .cc-nsge {
+    display: none !important;
+  }
+}
