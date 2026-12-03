@@ -323,18 +323,29 @@ const year = new Date().getFullYear();
   gap: 7px;
   min-width: 0;
   padding: 12px;
+  border: var(--bomaos-border-color);
   border-radius: 9px;
   background: var(--bomaos-surface-soft);
   color: var(--bomaos-gray-8);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 
   svg {
     flex: 0 0 auto;
     width: 18px;
     height: 18px;
+    padding: 6px;
+    box-sizing: content-box;
+    border-radius: 8px;
+    background: var(--bomaos-color-1);
     color: var(--bomaos-color-primary);
+  }
+
+  &:active {
+    border-color: var(--bomaos-color-primary-border);
+    background: var(--bomaos-color-1);
   }
 }
 
@@ -389,5 +400,19 @@ const year = new Date().getFullYear();
   font-size: 12px;
   color: var(--bomaos-gray-6);
   background-color: var(--bomaos-background-2);
+}
+
+/* 暗黑模式下提高次要文字的对比度，避免帮助信息发灰、发虚 */
+html.van-theme-dark {
+  .m-info-line,
+  .m-contact-label,
+  .m-review-date,
+  .m-copyright {
+    color: var(--bomaos-gray-7);
+  }
+
+  .m-help-arrow {
+    color: var(--bomaos-gray-6);
+  }
 }
 </style>

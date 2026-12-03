@@ -11,8 +11,9 @@
   --bomaos-color-primary-border: #F56C6C6b;
   --bomaos-color-link: #F56C6C;
   --bomaos-color-danger: #F56C6C;
-  --bomaos-color-1: rgba(245, 108, 108, 0.16);
-  --bomaos-color-2: rgba(245, 108, 108, 0.05);
+  /* 主色衍生色跟随白标主题色，避免分销站点仍出现默认红色底 */
+  --bomaos-color-1: color-mix(in srgb, var(--bomaos-color-primary) 16%, transparent);
+  --bomaos-color-2: color-mix(in srgb, var(--bomaos-color-primary) 5%, transparent);
   --bomaos-color-3: rgba(0, 0, 0, 0.05);
 
   --bomaos-background-transparent-1: rgba(0, 0, 0, 0.1);
@@ -84,13 +85,9 @@ html.van-theme-dark {
   --bomaos-back: #1e1f22; /* 页面底色 */
   --bomaos-border-color: 1px solid #45494a;
 
-  /* 主色：品牌红 */
-  --bomaos-color-primary: #F56C6C;
-  --bomaos-color-primary-border: #F56C6C6b;
-  --bomaos-color-link: #F56C6C;
-  --bomaos-color-danger: #F56C6C;
-  --bomaos-color-1: rgba(245, 108, 108, 0.24);
-  --bomaos-color-2: rgba(245, 108, 108, 0.14);
+  /* 主色沿用 :root 的值，白标主题色可直接覆盖；衍生色跟随主色 */
+  --bomaos-color-1: color-mix(in srgb, var(--bomaos-color-primary) 24%, transparent);
+  --bomaos-color-2: color-mix(in srgb, var(--bomaos-color-primary) 14%, transparent);
   --bomaos-color-3: rgba(255, 255, 255, 0.06);
 
   /* 文本 */

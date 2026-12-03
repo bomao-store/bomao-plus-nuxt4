@@ -58,6 +58,21 @@ const retryLoadSetting = async () => {
   }
 };
 
+// 白标主题色写到 <html> 的内联样式上，避免被 html.van-theme-dark 中
+// 优先级更高的主色变量覆盖，保证浅色与暗黑模式下都使用分销站点主题色。
+const themeColorStyle = computed(() => {
+  if (!resellerStore.themeColor) {
+    return '';
+  }
+  const color = primaryColor.value;
+  return [
+    `--bomaos-color-primary:${color}`,
+    `--bomaos-color-primary-border:${color}6b`,
+    `--bomaos-color-link:${color}`,
+    `--bomaos-color-danger:${color}`
+  ].join(';');
+});
+
 const { $isMobile } = useNuxtApp();
 
 const route = useRoute();
@@ -78,7 +93,8 @@ useHead({
   htmlAttrs: {
     class: computed(() =>
       darkModeStore.isDark ? 'van-theme-dark dark' : 'van-theme-light'
-    )
+    ),
+    style: themeColorStyle
   },
   title: computed(() =>
     unavailable.value ? '分销站点暂不可用' : setting.value?.websiteName || ''
@@ -94,18 +110,6 @@ useHead({
         }
         return '/favicon.svg'
       })
-    }
-  ],
-  style: [
-    {
-      textContent: computed(() =>
-        resellerStore.themeColor
-          ? `:root{--bomaos-color-primary:${primaryColor.value};` +
-            `--bomaos-color-primary-border:${primaryColor.value}6b;` +
-            `--bomaos-color-link:${primaryColor.value};` +
-            `--bomaos-color-danger:${primaryColor.value};}`
-          : ''
-      )
     }
   ],
   meta: computed(() => [
