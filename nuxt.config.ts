@@ -31,9 +31,17 @@ export default defineNuxtConfig({
     // 可用 NUXT_INDEXNOW_KEY / NUXT_INDEXNOW_SECRET 在运行时覆盖
     indexnowKey: process.env.NUXT_INDEXNOW_KEY || '',
     indexnowSecret: process.env.NUXT_INDEXNOW_SECRET || '',
+    // SSR / 服务端请求后端 API 的地址，可指向内网。
+    // 构建后可用 NUXT_API_BASE_URL 在运行时覆盖，无需重新构建。
+    apiBaseUrl: process.env.NUXT_API_BASE_URL || process.env.VITE_API_URL || '',
     // Public keys that are exposed to the client
     public: {
-      baseURL: process.env.VITE_API_URL,
+      // 浏览器请求后端 API 的地址，构建后可用
+      // NUXT_PUBLIC_API_BASE_LOCAL_URL 在运行时覆盖。
+      apiBaseLocalUrl:
+        process.env.NUXT_PUBLIC_API_BASE_LOCAL_URL ||
+        process.env.VITE_API_LOCAL_URL ||
+        '',
       // 站点规范地址，可用 NUXT_PUBLIC_SITE_URL 在运行时覆盖
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || process.env.VITE_SITE_URL || ''
     },

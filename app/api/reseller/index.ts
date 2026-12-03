@@ -1,5 +1,5 @@
 import request from '~/composables/request';
-import { API_BASE_LOCAL_URL, API_BASE_URL } from '~/config/setting';
+import { useApiBaseUrl } from '~/composables/useApiBaseUrl';
 import { getSiteHost } from '~/utils/site-host';
 import type { ApiResult, PageResult } from '~/api';
 import type {
@@ -26,7 +26,7 @@ import type {
  */
 export async function fetchResellerSiteInfo(): Promise<ResellerSiteInfo> {
   const res = await $fetch<ApiResult<ResellerSiteInfo>>('/reseller/public/site', {
-    baseURL: process.server ? API_BASE_URL : API_BASE_LOCAL_URL,
+    baseURL: useApiBaseUrl(),
     headers: { 'X-Site-Host': getSiteHost() }
   });
   if (res.code === 0 && res.data) {

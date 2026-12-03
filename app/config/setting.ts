@@ -1,9 +1,3 @@
-// 接口地址
-export const API_BASE_URL: string = import.meta.env.VITE_API_URL;
-
-// 接口地址
-export const API_BASE_LOCAL_URL: string = import.meta.env.VITE_API_LOCAL_URL;
-
 // 项目名称
 export const PROJECT_NAME: string = import.meta.env.VITE_APP_NAME;
 

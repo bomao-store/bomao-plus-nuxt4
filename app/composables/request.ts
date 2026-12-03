@@ -1,5 +1,6 @@
 import {type ApiResult} from "~/api";
-import {API_BASE_LOCAL_URL, API_BASE_URL, LAYOUT_PATH} from "@/config/setting";
+import {LAYOUT_PATH} from "@/config/setting";
+import {useApiBaseUrl} from "~/composables/useApiBaseUrl";
 import {getSiteHost} from "~/utils/site-host";
 
 type Methods = "GET" | "POST" | "DELETE" | "PUT";
@@ -34,7 +35,7 @@ class HttpRequest {
         }
 
         const res = await $fetch<ApiResult<T>>(url, {
-            baseURL: process.server ? API_BASE_URL : API_BASE_LOCAL_URL,
+            baseURL: useApiBaseUrl(),
             method: method,
             ...fetchOptions,
             headers: headers,

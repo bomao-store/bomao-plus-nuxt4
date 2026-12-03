@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useDialog, useMessage } from 'naive-ui';
-import { API_BASE_URL } from '~/config/setting';
 import {
   applyApiCredential,
   getMyApiCredential,
@@ -16,6 +15,8 @@ import apiDocMarkdown from './api-doc.md?raw';
 
 const message = useMessage();
 const dialog = useDialog();
+const runtimeConfig = useRuntimeConfig();
+const requestURL = useRequestURL();
 
 const submitting = ref(false);
 const revealedSecret = ref('');
@@ -80,17 +81,13 @@ const statusMeta = computed(() => {
 });
 
 const apiOrigin = computed(() => {
-  // VITE_API_URL points at the web API base (usually origin + "/api"), while
-  // the open API lives at origin + "/api/v1/upstream/*". Display the origin.
-  const raw =
-    API_BASE_URL || (typeof window !== 'undefined' ? window.location.origin : '');
-  if (!raw) {
-    return '';
-  }
+  // 浏览器端 API 地址来自运行时配置，通常为 origin + "/api"；
+  // 开放 API 位于 origin + "/api/v1/upstream/*"，这里只展示 origin。
+  const raw = String(runtimeConfig.public.apiBaseLocalUrl || '').trim();
   try {
-    return new URL(raw).origin;
+    return new URL(raw || '/', requestURL.origin).origin;
   } catch {
-    return String(raw).replace(/\/+$/, '');
+    return requestURL.origin;
   }
 });
 

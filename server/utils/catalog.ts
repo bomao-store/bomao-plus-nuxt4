@@ -55,7 +55,10 @@ export interface ServerStoreSetting {
 }
 
 function getApiBaseUrl(): string | undefined {
-  const baseURL = String(useRuntimeConfig().public.baseURL || '').trim().replace(/\/+$/, '')
+  const config = useRuntimeConfig()
+  const baseURL = String(config.apiBaseUrl || config.public.apiBaseLocalUrl || '')
+    .trim()
+    .replace(/\/+$/, '')
   return baseURL || undefined
 }
 

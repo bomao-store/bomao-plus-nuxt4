@@ -143,6 +143,7 @@ bomao-plus-nuxt4/
 │   └── utils/catalog.ts     # 服务端数据聚合工具
 ├── shared/                  # 前后端共用纯函数（SEO、商品报价）
 ├── public/                  # favicon、支付图标、静态图片
+├── .env.example             # 环境变量示例（含运行时配置）
 ├── nuxt.config.ts
 └── package.json
 ```
@@ -171,26 +172,48 @@ yarn dev
 开发环境默认请求 `bomao-plus-go`：
 
 ```dotenv
-# .env.development
+# .env.development（构建期默认值）
 VITE_API_URL=http://localhost:8081/api        # SSR 服务端请求地址
 VITE_API_LOCAL_URL=http://localhost:8081/api  # 浏览器请求地址
 ```
 
-请先启动后端服务（默认端口 `8081`），或修改以上变量指向实际后端。生产环境两个地址可以不同：`VITE_API_URL` 面向 Nuxt 服务端，`VITE_API_LOCAL_URL` 面向浏览器，后端需配置对应的 CORS。
+请先启动后端服务（默认端口 `8081`），或修改以上变量指向实际后端。生产环境推荐使用下方的运行时配置，构建后修改并重启即可，无需重新编译。
 
 ## 环境变量
 
 | 变量 | 说明 |
 | --- | --- |
-| `VITE_APP_NAME` | 站点默认名称 / 品牌名，SEO 兜底使用 |
-| `VITE_API_URL` | SSR 服务端请求的 API 地址 |
-| `VITE_API_LOCAL_URL` | 浏览器请求的 API 地址 |
-| `NUXT_PUBLIC_SITE_URL` | 运行时覆盖 canonical / sitemap 的规范站点地址 |
-| `VITE_SITE_URL` | 构建时站点规范地址兜底 |
+| `NUXT_API_BASE_URL` | **运行时**：SSR / 服务端请求后端的 API 地址，可指向内网 |
+| `NUXT_PUBLIC_API_BASE_LOCAL_URL` | **运行时**：浏览器请求后端的 API 地址（公网，需包含 `/api`） |
+| `NUXT_PUBLIC_SITE_URL` | **运行时**：canonical / robots / llms 的规范站点地址 |
+| `VITE_APP_NAME` | 站点默认名称 / 品牌名，构建期使用 |
+| `VITE_API_URL` | 构建期默认的 SSR API 地址，可被 `NUXT_API_BASE_URL` 覆盖 |
+| `VITE_API_LOCAL_URL` | 构建期默认的浏览器 API 地址，可被 `NUXT_PUBLIC_API_BASE_LOCAL_URL` 覆盖 |
+| `VITE_SITE_URL` | 构建期站点规范地址兜底 |
 | `NUXT_INDEXNOW_KEY` | IndexNow 域名校验 Key，会公开在 `/indexnow-key.txt` |
 | `NUXT_INDEXNOW_SECRET` | 调用后台 `/api/indexnow/submit` 的私密密钥，必须保密 |
 
 > ⚠️ 当前 `.env`、`.env.development`、`.env.production` 均被 Git 跟踪。生产环境的 `NUXT_INDEXNOW_SECRET` 等敏感值建议改为部署时通过环境变量注入，并避免继续提交到仓库。
+
+### 运行时配置（构建一次，部署时修改）
+
+生产环境建议通过运行时环境变量配置 API 地址，而不是每次重新构建：
+
+```bash
+# 构建一次
+yarn build
+
+# 在部署目录创建 .env（可复制 .env.example 并修改）
+# 修改配置后重启即可生效，无需重新执行 yarn build
+node --env-file=.env .output/server/index.mjs
+```
+
+- `NUXT_API_BASE_URL`：Nuxt 服务端 / SSR 请求后端的地址，可以填内网地址。
+- `NUXT_PUBLIC_API_BASE_LOCAL_URL`：浏览器请求后端的地址，必须是公网可访问地址，并包含 `/api`。
+- 修改环境变量后需要重启 Node 进程，不需要重新构建。
+- 使用 PM2、Docker 等方式部署时，在对应配置中注入相同环境变量即可。
+- 浏览器端 API 地址留空时，前端会回退到同源 `/api`，适合由 Nginx / Caddy 反向代理后端 API 的部署方式。
+- 部署包中已提供 `.env.example`，可作为配置模板。
 
 ## 常用命令
 
@@ -238,11 +261,15 @@ yarn build
 
 # 启动生产服务
 node .output/server/index.mjs
+
+# 或加载运行时配置后启动
+node --env-file=.env .output/server/index.mjs
 ```
 
 - 构建输出为 Nitro `node-server` 预设，目录 `.output/`，生产环境需要 Node.js 运行时。
 - 构建时需安装 devDependencies（Nuxt、UI 库等声明在 `devDependencies` 中）。
-- 确保 Nuxt 服务端可访问 `VITE_API_URL`，浏览器可访问 `VITE_API_LOCAL_URL`，并正确配置后端 CORS。
+- 确保 Nuxt 服务端可访问 `NUXT_API_BASE_URL`，浏览器可访问 `NUXT_PUBLIC_API_BASE_LOCAL_URL`，并正确配置后端 CORS。
+- 未设置运行时变量时，会回退到构建期的 `VITE_API_URL` / `VITE_API_LOCAL_URL`。
 - 建议通过 Nginx / Caddy 反向代理到 Node 服务端口，并配置 HTTPS。
 - 仓库未内置 Docker、PM2、Nginx 或 CI 配置，部署时需自行补充。
 - `yarn generate` 未加载 `.env.production` 且未配置显式 prerender 路由，如需静态化请先补充构建配置。
