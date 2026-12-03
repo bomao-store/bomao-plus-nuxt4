@@ -139,6 +139,12 @@ onUnmounted(() => {
           <label class="weui-form-preview__labels">说明</label>
           <span class="weui-form-preview__values">订单已提交请尽快完成支付!</span>
         </div>
+        <div v-if="paymentResult.stockLockExpireTime" class="weui-form-preview__items">
+          <label class="weui-form-preview__labels">库存锁定</label>
+          <span class="weui-form-preview__values">
+            请于 {{ paymentResult.stockLockExpireTime }} 前完成支付，超时库存将自动释放
+          </span>
+        </div>
       </div>
       <van-divider style="margin-bottom: 20px"/>
       <div class="bomaos-row">

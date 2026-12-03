@@ -162,6 +162,9 @@ export interface OrdersDto {
   // 支付时间
   paymentTime?: string;
 
+  // 库存锁定释放时间
+  stockLockExpireTime?: string;
+
   // 创建时间
   createTime?: string;
 }
@@ -233,4 +236,7 @@ export interface PaymentResult {
   paymentMsg?: string;
 
   paymentUrl?: string;
+
+  // 库存锁定释放时间
+  stockLockExpireTime?: string;
 }

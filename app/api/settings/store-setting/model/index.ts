@@ -128,6 +128,9 @@ export interface StoreSetting {
   // 是否启用卡密兑换
   enableCardExchange?: number;
 
+  // 未支付订单库存锁定时间（分钟，0为关闭）
+  stockLockMinutes?: number;
+
   // 租户id
   tenantId?: number;
 
