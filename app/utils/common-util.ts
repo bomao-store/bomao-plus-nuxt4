@@ -109,7 +109,50 @@ export function getNameAndColor(type: string): TypeColorMapping {
             icon: '/assets/images/payment/trx.svg'
         },
     }
-    return mapping[type] ?? {
+    const key = String(type ?? '').trim().toLowerCase();
+    const exact = mapping[key];
+    if (exact) {
+        return exact;
+    }
+    // 同一支付渠道可以用唯一后缀配置多个（如 alipay、alipay_2），
+    // 这里按后端驱动家族规则匹配名称、颜色和图标。
+    if (key.startsWith('alipay')) {
+        return key.includes('_pc') || key.includes('page')
+            ? mapping.alipay_pc
+            : mapping.alipay;
+    }
+    if (key.startsWith('epay')) {
+        if (key.includes('wxpay') || key.includes('wechat')) {
+            return mapping.epay_wxpay;
+        }
+        if (key.includes('qqpay')) {
+            return mapping.epay_qqpay;
+        }
+        return mapping.epay_alipay;
+    }
+    if (key.includes('xunhu')) {
+        return key.includes('wxpay') || key.includes('wechat')
+            ? mapping.xunhu_wxpay
+            : mapping.xunhu_alipay;
+    }
+    if (key.startsWith('cryptomus')) {
+        if (key.includes('_eth')) return mapping.cryptomus_eth;
+        if (key.includes('_bnb')) return mapping.cryptomus_bnb;
+        if (key.includes('_doge')) return mapping.cryptomus_doge;
+        if (key.includes('_ltc')) return mapping.cryptomus_ltc;
+        if (key.includes('_trx')) return mapping.cryptomus_trx;
+        return mapping.cryptomus;
+    }
+    if (key.startsWith('epusdt')) {
+        return mapping.epusdt;
+    }
+    if (key.startsWith('tokenpay')) {
+        return key.includes('trx') ? mapping.tokenpay_trx : mapping.tokenpay_usdt;
+    }
+    if (key === 'balance' || key.startsWith('balance_')) {
+        return mapping.balance;
+    }
+    return {
         name: type || '其他',
         color: '#8c8c8c',
         icon: '/assets/images/payment/balance.svg'
