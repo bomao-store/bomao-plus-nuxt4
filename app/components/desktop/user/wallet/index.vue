@@ -90,15 +90,22 @@ useHead({
       <template #action>
         <div style="display: flex; justify-content: center;">
           <a-space :size="15">
-<!--            <n-button strong secondary type="warning" size="large" @click="onExchange">-->
-<!--              <template #icon>-->
-<!--                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 1024 1024">-->
-<!--                  <path d="M508.2112 917.248a411.4432 411.4432 0 1 1 411.4944-411.4432 411.904 411.904 0 0 1-411.4944 411.4432z m0-751.2064a339.7632 339.7632 0 1 0 339.8144 339.7632 340.1728 340.1728 0 0 0-339.8144-339.7632z" fill="currentColor"></path>-->
-<!--                  <path d="M661.1456 458.7008H342.3744a35.84 35.84 0 0 1 0-71.68h238.4384l-36.1984-40.2944a35.84 35.84 0 1 1 53.3504-47.872l89.856 100.096a35.84 35.84 0 0 1-26.6752 59.7504zM432.2304 693.2992a35.5328 35.5328 0 0 1-26.6752-11.9296l-89.856-100.096a35.84 35.84 0 0 1 26.6752-59.7504h318.7712a35.84 35.84 0 0 1 0 71.68H422.7072l36.1984 40.3456a35.84 35.84 0 0 1-26.6752 59.7504z" fill="currentColor"></path>-->
-<!--                </svg>-->
-<!--              </template>-->
-<!--              卡密兑换-->
-<!--            </n-button>-->
+            <n-button
+                v-if="features.cardExchange"
+                strong
+                secondary
+                type="warning"
+                size="large"
+                @click="onExchange"
+            >
+              <template #icon>
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 1024 1024">
+                  <path d="M508.2112 917.248a411.4432 411.4432 0 1 1 411.4944-411.4432 411.904 411.904 0 0 1-411.4944 411.4432z m0-751.2064a339.7632 339.7632 0 1 0 339.8144 339.7632 340.1728 340.1728 0 0 0-339.8144-339.7632z" fill="currentColor"></path>
+                  <path d="M661.1456 458.7008H342.3744a35.84 35.84 0 0 1 0-71.68h238.4384l-36.1984-40.2944a35.84 35.84 0 1 1 53.3504-47.872l89.856 100.096a35.84 35.84 0 0 1-26.6752 59.7504zM432.2304 693.2992a35.5328 35.5328 0 0 1-26.6752-11.9296l-89.856-100.096a35.84 35.84 0 0 1 26.6752-59.7504h318.7712a35.84 35.84 0 0 1 0 71.68H422.7072l36.1984 40.3456a35.84 35.84 0 0 1-26.6752 59.7504z" fill="currentColor"></path>
+                </svg>
+              </template>
+              卡密兑换
+            </n-button>
             <n-button strong secondary type="primary" size="large" @click="onRecharge">
               <template #icon>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"  width="32" height="32">
