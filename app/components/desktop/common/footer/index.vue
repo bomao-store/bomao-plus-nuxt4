@@ -7,13 +7,16 @@
             <n-row gutter="15">
               <n-col :span="6" v-for="(item, index) in storeServices" :key="index" >
                 <li :class="{ 'box-sizing-show': index !== (storeServices.length - 1) }">
-                  <div v-if="!isReseller" v-html="item.icon"></div>
                   <img
-                      v-else-if="isSafeImageUrl(item.icon)"
+                      v-if="isSafeImageUrl(item.icon)"
                       class="service-icon-img"
                       :src="item.icon"
                       :alt="item.name || ''"
                   />
+                  <div
+                      v-else-if="!isReseller && item.icon"
+                      v-html="item.icon"
+                  ></div>
                   <svg v-else class="service-icon-default" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M12 2 4 6v6c0 5 3.4 9.7 8 10 4.6-.3 8-5 8-10V6l-8-4Z"/>
                   </svg>

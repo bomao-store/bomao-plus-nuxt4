@@ -6,10 +6,15 @@ import { HOME_REVIEWS } from '~/utils/home-reviews';
 const settingStore = useSettingStore();
 
 const services = computed(() =>
-  parseJsonArray<{ name?: string; summary?: string }>(
+  parseJsonArray<{ name?: string; summary?: string; icon?: string }>(
     settingStore.setting?.storeServiceConfig
   ).slice(0, 4)
 );
+
+const isSafeImageUrl = (value?: string) => {
+  const url = String(value ?? '').trim();
+  return /^https?:\/\//i.test(url) || url.startsWith('/');
+};
 
 const workTime = computed(() =>
   parseJsonObject<{ operatingHours?: string; weekends?: string; description?: string }>(
@@ -43,7 +48,13 @@ const year = new Date().getFullYear();
       <h2 class="m-panel-title">服务保障</h2>
       <div class="m-service-grid">
         <div v-for="(item, index) in services" :key="index" class="m-service">
-          <span class="m-service-icon" aria-hidden="true">
+          <img
+            v-if="isSafeImageUrl(item.icon)"
+            class="m-service-icon-img"
+            :src="item.icon"
+            :alt="item.name || ''"
+          />
+          <span v-else class="m-service-icon" aria-hidden="true">
             <svg v-if="index === 0" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2 4 6v6c0 5 3.4 9.7 8 10 4.6-.3 8-5 8-10V6l-8-4Zm-1.2 13.2-3-3 1.4-1.4 1.6 1.6 3.9-3.9 1.4 1.4-5.3 5.3Z"/>
             </svg>
@@ -199,6 +210,14 @@ const year = new Date().getFullYear();
     width: 19px;
     height: 19px;
   }
+}
+
+.m-service-icon-img {
+  display: block;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
 }
 
 .m-service-text {
