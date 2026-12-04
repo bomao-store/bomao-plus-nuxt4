@@ -71,13 +71,11 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <div class="common-header--avatar" style="flex: 1 1 0%;">
-        <nuxt-link v-if="!token && !info" to="/login" style="display: flex; align-items: center;">
-          <button class="login-button">
-            登陆
-            <div class="login-button-line"></div>
-            注册
-          </button>
-        </nuxt-link>
+        <div v-if="!token && !info" class="login-button">
+          <nuxt-link to="/login">登录</nuxt-link>
+          <div class="login-button-line"></div>
+          <nuxt-link :to="{ path: '/login', query: { mode: 'register' } }">注册</nuxt-link>
+        </div>
         <nuxt-link v-else to="/user/orders" style="display: flex; align-items: center;">
           <button class="login-button" style="padding-right: 4.8px">
             <div class="login-button-inner">
@@ -166,11 +164,15 @@ onBeforeUnmount(() => {
   line-height: 24px;
   font-size: 14px;
   font-weight: 400;
-  height: 35px;
   overflow: hidden;
   display: flex;
   cursor: pointer;
   align-items: center;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 
   .login-button-line {
     margin: 0 8px;

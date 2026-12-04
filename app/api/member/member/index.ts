@@ -1,7 +1,26 @@
 import request from "~/composables/request";
 import useFetchRequest from "~/composables/useFetchRequest";
-import type {EmailParam, LoginParam, LoginResult, Member, MemberInvite, MemberParam} from './model';
+import type {
+  EmailParam,
+  LoginParam,
+  LoginResult,
+  Member,
+  MemberInvite,
+  MemberParam,
+  RegisterParam,
+  ResetPasswordParam
+} from './model';
 import type {PageResult} from "~/api";
+
+/**
+ * 保存登录 token
+ */
+function storeAuthToken(result: LoginResult) {
+  const token = useCookie("token", {
+    maxAge: 60 * 60 * 24 * 14
+  })
+  token.value = result.access_token;
+}
 
 /**
  * 分页查询订单
@@ -21,10 +40,32 @@ export async function login(data: LoginParam) {
   data.tenantId = 2; // 租户id
   const res = await request.post<LoginResult>('/member/member/login', {...data}, {server: false});
   if (res.code === 0 && res.data) {
-    const token = useCookie("token", {
-      maxAge: 60 * 60 * 24 * 14
-    })
-    token.value = res.data?.access_token;
+    storeAuthToken(res.data);
+    return res.message;
+  }
+  return Promise.reject(new Error(res.message));
+}
+
+/**
+ * 注册（成功后自动登录）
+ */
+export async function register(data: RegisterParam) {
+  data.tenantId = 2; // 租户id
+  const res = await request.post<LoginResult>('/member/member/register', {...data}, {server: false});
+  if (res.code === 0 && res.data) {
+    storeAuthToken(res.data);
+    return res.message;
+  }
+  return Promise.reject(new Error(res.message));
+}
+
+/**
+ * 找回密码
+ */
+export async function resetPassword(data: ResetPasswordParam) {
+  data.tenantId = 2; // 租户id
+  const res = await request.post<unknown>('/member/member/resetPassword', {...data}, {server: false});
+  if (res.code === 0) {
     return res.message;
   }
   return Promise.reject(new Error(res.message));

@@ -55,8 +55,8 @@ export default defineNuxtConfig({
   sitemap: {
     // automatically chunk into multiple sitemaps
     sources: ['/api/__sitemap__/urls'],
-    // 用户中心/登录页不参与收录
-    exclude: ['/login', '/user', '/user/**'],
+    // 用户中心/登录注册/找回密码不参与收录
+    exclude: ['/login', '/register', '/forgot-password', '/user', '/user/**'],
   },
 
   // @ts-ignore

@@ -30,7 +30,7 @@ class HttpRequest {
         /**
          * 只在创建订单的时候携带
          */
-        if (['/income/orders/create', '/member/member/login'].includes(url)) {
+        if (['/income/orders/create', '/member/member/login', '/member/member/register'].includes(url)) {
             headers['Sid'] = useCookie("sid").value ?? '';
         }
 

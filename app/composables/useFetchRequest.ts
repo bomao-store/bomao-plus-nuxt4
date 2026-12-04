@@ -24,7 +24,7 @@ class HttpRequest {
             ...fetchOptions.headers,
             'X-Site-Host': getSiteHost(),
             ...(token && !isUrlInBlackTokenList(url) ? { Authorization: token } : {}),
-            ...(url === "/income/orders/create" || url === "/member/member/login"
+            ...(url === "/income/orders/create" || url === "/member/member/login" || url === "/member/member/register"
                 ? { Sid: useCookie("sid").value ?? "" }
                 : {}),
         };

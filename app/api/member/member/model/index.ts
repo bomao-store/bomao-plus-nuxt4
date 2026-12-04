@@ -84,14 +84,42 @@ export interface MemberInvite {
  * 登录参数
  */
 export interface LoginParam {
-  // 账号
+  // 邮箱
   email?: string;
-  // 验证码
-  code?: string;
+  // 密码
+  password?: string;
   // 租户id
   tenantId?: number;
   // 是否记住密码
   remember?: boolean;
+}
+
+/**
+ * 注册参数
+ */
+export interface RegisterParam {
+  // 邮箱
+  email?: string;
+  // 密码
+  password?: string;
+  // 邮箱验证码（开启注册邮箱验证时必填）
+  code?: string;
+  // 租户id
+  tenantId?: number;
+}
+
+/**
+ * 找回密码参数
+ */
+export interface ResetPasswordParam {
+  // 邮箱
+  email?: string;
+  // 新密码
+  password?: string;
+  // 邮箱验证码
+  code?: string;
+  // 租户id
+  tenantId?: number;
 }
 
 /**
@@ -105,10 +133,11 @@ export interface LoginResult {
 }
 
 /**
- * 登录返回结果
+ * 邮箱验证码参数
  */
 export interface EmailParam {
-  sendType?: string;
-  // token
+  // register: 注册验证码; resetPassword: 找回密码验证码
+  sendType?: 'register' | 'resetPassword';
+  // 邮箱
   email?: string;
 }

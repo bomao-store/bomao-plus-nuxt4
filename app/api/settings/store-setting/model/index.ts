@@ -26,6 +26,18 @@ export interface StoreSetting {
   // 网站介绍
   introduction?: string;
 
+  // 登录页左侧眉标
+  authPageEyebrow?: string;
+
+  // 登录页左侧主标题
+  authPageTitle?: string;
+
+  // 登录页左侧描述
+  authPageSubtitle?: string;
+
+  // 登录页左侧标签（逗号或换行分隔）
+  authPageTags?: string;
+
   // 首页公告
   placard?: string;
 
@@ -91,6 +103,9 @@ export interface StoreSetting {
 
   // 是否启用邮件服务
   enableMail?: number;
+
+  // 注册是否必须邮箱验证
+  enableRegisterEmailVerify?: number;
 
   // 充值注意事项
   rechargeNotice?: string;

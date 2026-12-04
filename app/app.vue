@@ -76,6 +76,15 @@ const themeColorStyle = computed(() => {
 const { $isMobile } = useNuxtApp();
 
 const route = useRoute();
+// 页面可以通过 definePageMeta({ layout: 'auth' }) 指定独立布局；
+// 未指定时继续按设备选择桌面/移动默认布局。
+const layoutName = computed(() => {
+  const metaLayout = route.meta.layout;
+  if (typeof metaLayout === 'string' && metaLayout) {
+    return metaLayout;
+  }
+  return $isMobile() ? 'mobile-default' : 'desktop-default';
+});
 const siteUrl = useSiteUrl();
 // 全站 canonical 统一由路由路径生成：自动去掉查询参数（如 ?sid=）和末尾斜杠，
 // 商品页的 canonical 也复用这一逻辑，避免出现多个 canonical 标签互相覆盖。
@@ -84,6 +93,8 @@ const canonicalUrl = computed(() => buildCanonicalUrl(siteUrl.value, route.path)
 const isPrivatePage = computed(() => {
   const path = route.path;
   return path === '/login'
+    || path === '/register'
+    || path === '/forgot-password'
     || path === '/user'
     || path.startsWith('/user/');
 });
@@ -155,7 +166,7 @@ if (process.client) {
       </n-button>
     </div>
   </div>
-  <NuxtLayout v-else :name="$isMobile() ? 'mobile-default' : 'desktop-default'">
+  <NuxtLayout v-else :name="layoutName">
     <nuxt-page />
   </NuxtLayout>
 </template>

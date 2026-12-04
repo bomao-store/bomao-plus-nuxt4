@@ -23,6 +23,8 @@ export const BLACK_TOKEN_LIST: string[] = [
     '/product/product/get-hot-posts',
     '/product/product/getByUniqueLink/**',
     '/member/member/login',
+    '/member/member/register',
+    '/member/member/resetPassword',
     '/member/member/sendEmailVerificationCode',
     '/content/article/list',
     '/settings/pay-config',

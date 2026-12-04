@@ -20,6 +20,8 @@ User-agent: *
 Allow: /
 Disallow: /user
 Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
 Disallow: /api/
 
 # AI search / assistant crawlers: allow discovery and citation
@@ -41,6 +43,8 @@ User-agent: DuckAssistBot
 Allow: /
 Disallow: /user
 Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
 Disallow: /api/
 
 Sitemap: ${siteUrl}/sitemap.xml

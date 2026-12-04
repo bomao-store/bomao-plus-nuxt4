@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import {ref} from 'vue';
-import type {EmailParam, LoginParam} from "~/api/member/member/model";
-import {login, sendEmailCode} from "~/api/member/member";
+import {ref, reactive, computed} from 'vue';
+import type {LoginParam} from "~/api/member/member/model";
+import {login} from "~/api/member/member";
 import {useMemberStore} from "~/store/useMemberStore";
 import {goHomeRoute} from "~/utils/page-util";
 import type {FormInst, FormItemRule} from "naive-ui";
 import type {StoreSetting} from "~/api/settings/store-setting/model";
 import {useSettingStore} from "~/store/useSettingStore";
+import {isValidEmail, safeFromQuery} from "~/utils/member-auth";
 
 const setting = useSettingStore().setting as StoreSetting;
 
@@ -21,8 +22,10 @@ const loading = ref(false);
 
 // 表单数据
 const {form} = useFormData<LoginParam>({
-  email: '',
-  code: '',
+  email: typeof currentRoute.value.query.email === 'string'
+    ? currentRoute.value.query.email
+    : '',
+  password: '',
   remember: true
 });
 
@@ -31,97 +34,14 @@ const rules = reactive({
     required: true,
     trigger: ['input'],
     message: '请正确输入您的邮箱号',
-    validator: (rule: FormItemRule, value: string) => {
-      return /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(value)
-    }
+    validator: (_rule: FormItemRule, value: string) => isValidEmail(value)
   },
-  code: {
+  password: {
     required: true,
-    trigger: ['input'],
-    message: '请输入6位数字验证码',
-    validator: (_rule: FormItemRule, value: string) =>
-      /^\d{6}$/.test(value) || new Error('请输入6位数字验证码')
+    trigger: ['input', 'blur'],
+    message: '请输入密码'
   }
 })
-
-// 发送验证码按钮loading
-const codeLoading = ref(false);
-
-// 验证码倒计时时间
-const countdownTime = ref(0);
-
-// 验证码倒计时定时器
-let countdownTimer: number | null = null;
-
-const emailParam = ref<EmailParam>({
-  sendType: 'login',
-  email: undefined
-})
-
-const options = computed(() => {
-  return [
-    '@qq.com',
-    '@163.com',
-    '@126.com',
-    '@gmail.com',
-    '@outlook.com',
-    '@hotmail.com',
-    '@live.com',
-    '@yahoo.com',
-    '@msn.com',
-    '@mail.ru',
-    '@rambler.ru',
-    '@zhimail.xyz',
-    '@zhimails.vip',
-    '@zhimails.work',
-  ].map((suffix) => {
-    const prefix = form.email.split('@')[0]
-    return {
-      label: prefix + suffix,
-      value: prefix + suffix
-    }
-  })
-})
-
-/* 发送短信验证码 */
-const sendCode = () => {
-  // 校验邮箱格式
-  const emailRule = rules.email.validator as (rule: FormItemRule, value: string) => boolean;
-  if (!form.email || !emailRule({}, form.email)) {
-    showNotify({ type: 'warning', message: '请输入邮箱号码' });
-    return;
-  }
-
-  emailParam.value.email = form.email;
-  codeLoading.value = true;
-  showLoadingToast({
-    duration: 0,
-    forbidClick: true,
-    message: '验证码发送中...',
-  });
-  sendEmailCode(emailParam.value).then(() => {
-    closeToast();
-    showNotify({ type: 'success', message: '验证码发送成功，请注意查收!' });
-    countdownTime.value = 30;
-    // 开始对按钮进行倒计时
-    countdownTimer = window.setInterval(() => {
-      if (countdownTime.value <= 1) {
-        countdownTimer && clearInterval(countdownTimer);
-        countdownTimer = null;
-        codeLoading.value = false;
-      }
-      countdownTime.value--;
-    }, 1000);
-  }).catch((error) => {
-    closeToast();
-    showNotify({ type: 'warning', message: error.message });
-    codeLoading.value = false;
-  })
-};
-
-onBeforeUnmount(() => {
-  countdownTimer && clearInterval(countdownTimer);
-});
 
 /* 提交 */
 const submit = () => {
@@ -159,15 +79,24 @@ const submit = () => {
 
 /* 跳转到首页 */
 const goHome = () => {
-  const {query} = unref(currentRoute);
-  const from = typeof query.from === 'string' ? query.from : '';
-  // 只允许站内路径，避免 from 被构造成外部/协议相对地址
-  const safeFrom = from.startsWith('/') && !from.startsWith('//') ? from : undefined;
-  goHomeRoute(safeFrom);
+  goHomeRoute(safeFromQuery(currentRoute.value));
 };
 
+/* 注册 / 忘记密码链接参数 */
+const linkQuery = computed(() => {
+  const query: Record<string, string> = {};
+  if (form.email) {
+    query.email = form.email;
+  }
+  const from = safeFromQuery(currentRoute.value);
+  if (from) {
+    query.from = from;
+  }
+  return query;
+});
+
 useHead({
-  title: '登录或注册 - ' + setting.websiteName,
+  title: '登录 - ' + setting.websiteName,
   meta: [
     { name: 'Keywords', content: setting.keywords },
     { name: 'description', content: setting.description },
@@ -182,15 +111,16 @@ useHead({
         <span>{{ setting.websiteName }}</span>
       </div>
     </div>
-    <n-divider style="margin-top: 20px;">注册或登录</n-divider>
+    <n-divider style="margin-top: 20px;">账号登录</n-divider>
     <div class="loginForm">
       <n-form
           ref="formRef"
+          :show-label="false"
           :label-width="80"
           :model="form"
           :rules="rules"
           size="large"
-          style="margin-bottom: 25px"
+          style="width: 100%; margin-bottom: 25px"
       >
         <n-form-item label="邮箱号" path="email">
           <n-input
@@ -200,26 +130,33 @@ useHead({
               :input-props="{
                       autocomplete: 'disabled',
                     }"
-              :options="options"
           >
             <template #prefix>
               <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2zm-2 0l-8 4.99L4 6zm0 12H4V8l8 5l8-5z"></path></svg>
             </template>
           </n-input>
         </n-form-item>
-        <n-form-item label="验证码" path="code">
-          <div class="login-input-group">
-            <n-input v-model:value="form.code as string" size="large" placeholder="请输入验证码">
-              <template #prefix>
-                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 1024 1024"><path fill="currentColor" d="M512 64L128 192v384c0 212.1 171.9 384 384 384s384-171.9 384-384V192zm312 512c0 172.3-139.7 312-312 312S200 748.3 200 576V246l312-110l312 110z"></path><path fill="currentColor" d="M378.4 475.1a35.91 35.91 0 0 0-50.9 0a35.91 35.91 0 0 0 0 50.9l129.4 129.4l2.1 2.1a33.98 33.98 0 0 0 48.1 0L730.6 434a33.98 33.98 0 0 0 0-48.1l-2.8-2.8a33.98 33.98 0 0 0-48.1 0L483 579.7z"></path></svg>
-              </template>
-            </n-input>
-            <n-button class="login-captcha" :disabled="!!countdownTime" @click="sendCode">
-              <span v-if="!countdownTime">获取验证码</span>
-              <span v-else>已发送 {{ countdownTime }} s</span>
-            </n-button>
-          </div>
+        <n-form-item label="密码" path="password">
+          <n-input
+              v-model:value="form.password as string"
+              type="password"
+              show-password-on="click"
+              size="large"
+              placeholder="请输入密码"
+              :input-props="{
+                      autocomplete: 'current-password',
+                    }"
+          >
+            <template #prefix>
+              <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 17a2 2 0 0 0 2-2a2 2 0 0 0-2-2a2 2 0 0 0-2 2a2 2 0 0 0 2 2m6-9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2h1V6a5 5 0 0 1 5-5a5 5 0 0 1 5 5v2zm-6-5a3 3 0 0 0-3 3v2h6V6a3 3 0 0 0-3-3"></path></svg>
+            </template>
+          </n-input>
         </n-form-item>
+        <div class="auth-remember">
+          <n-checkbox v-model:checked="form.remember as boolean">
+            记住我
+          </n-checkbox>
+        </div>
         <n-button
             strong
             secondary
@@ -229,8 +166,12 @@ useHead({
             :loading="loading"
             @click="submit"
         >
-          注册 / 登录
+          登录
         </n-button>
+        <div class="login-links">
+          <nuxt-link :to="{ path: '/login', query: { ...linkQuery, mode: 'forgot' } }">忘记密码？</nuxt-link>
+          <nuxt-link :to="{ path: '/login', query: { ...linkQuery, mode: 'register' } }">注册账号</nuxt-link>
+        </div>
       </n-form>
     </div>
   </div>
@@ -309,6 +250,17 @@ useHead({
       width: 100%;
       height: 100%;
     }
+  }
+}
+
+.login-links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 13px;
+
+  a {
+    color: var(--bomaos-color-primary, #1677ff);
   }
 }
 </style>
