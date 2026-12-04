@@ -1,6 +1,6 @@
 <template>
   <div class="bomaos-footer">
-    <div class="start-box">
+    <div v-if="storeServices.length" class="start-box">
       <div class="container">
         <div class="auto-width join-apy-wrap sm-p-lr-15">
           <ul style="margin-bottom: 0">
