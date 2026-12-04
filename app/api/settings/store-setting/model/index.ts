@@ -29,6 +29,12 @@ export interface StoreSetting {
   // 首页公告
   placard?: string;
 
+  // 是否显示首页客户评价
+  showHomeReviews?: number;
+
+  // 首页轮播模式：0图片轮播，1文本公告
+  homeCarouselMode?: number;
+
   // 是否开启弹窗通知
   isDialogMessage?: number;
 

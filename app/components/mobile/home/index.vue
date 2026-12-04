@@ -104,7 +104,16 @@ useSeoMeta({
         </nuxt-link>
         <button type="button" class="home-nav-btn" @click="visible = true">购前须知</button>
       </header>
-      <mobile-home-carousel />
+      <div v-if="setting.homeCarouselMode === 1" class="home-notice">
+        <div class="home-notice-card">
+          <common-view-md
+              v-if="setting.placard"
+              :content="setting.placard as string"
+          />
+          <p v-else class="home-notice-empty">首页公告暂未配置</p>
+        </div>
+      </div>
+      <mobile-home-carousel v-else />
     </div>
     <div style="margin: 0 15px 15px">
       <n-card
@@ -253,6 +262,25 @@ useSeoMeta({
   /* 轮播无数据时也要给悬浮导航留出高度 */
   min-height: 65px;
   background: linear-gradient(180deg, #4A1010 0%, #8A2B2B 100%);
+}
+
+.home-notice {
+  padding: 80px 15px 0;
+}
+
+.home-notice-card {
+  padding: 15px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--bomaos-background-color);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.home-notice-empty {
+  margin: 0;
+  font-size: 14px;
+  color: var(--bomaos-text-color-2);
+  text-align: center;
 }
 
 .home-nav {

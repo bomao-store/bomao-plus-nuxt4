@@ -139,7 +139,18 @@ useSeoMeta({
 <!--          <common-view-md :content="setting.placard as string" />-->
 <!--        </n-card>-->
         <div style="margin-bottom: 15px">
-          <desktop-common-home-carousel />
+          <n-card
+              v-if="setting.homeCarouselMode === 1"
+              :bordered="false"
+              :content-style="{ padding: '20px' }"
+          >
+            <common-view-md
+                v-if="setting.placard"
+                :content="setting.placard as string"
+            />
+            <n-empty v-else description="首页公告暂未配置" />
+          </n-card>
+          <desktop-common-home-carousel v-else />
         </div>
         <n-row gutter="15" style="display: block;">
           <n-col :span="7" class="sticky">
@@ -302,7 +313,7 @@ useSeoMeta({
         </n-row>
       </div>
     </div>
-    <desktop-common-home-feature />
+    <desktop-common-home-feature v-if="setting.showHomeReviews !== 0" />
   </div>
 </template>
 

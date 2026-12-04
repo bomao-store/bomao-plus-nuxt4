@@ -77,7 +77,10 @@ const year = new Date().getFullYear();
     </section>
 
     <!-- 客户评价 -->
-    <section class="m-panel">
+    <section
+        v-if="settingStore.setting?.showHomeReviews !== 0"
+        class="m-panel"
+    >
       <h2 class="m-panel-title">客户的评价</h2>
       <div class="m-review-track">
         <article v-for="review in HOME_REVIEWS" :key="review.id" class="m-review-card">
