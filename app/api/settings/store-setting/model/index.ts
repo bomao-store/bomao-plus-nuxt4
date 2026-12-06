@@ -44,8 +44,14 @@ export interface StoreSetting {
   // 是否显示首页客户评价
   showHomeReviews?: number;
 
+  // 首页客户评价配置（JSON 数组）
+  homeReviewConfig?: string;
+
   // 首页轮播模式：0图片轮播，1文本公告
   homeCarouselMode?: number;
+
+  // 前台商品列表样式：0列表，1宫格
+  productListStyle?: number;
 
   // 是否开启弹窗通知
   isDialogMessage?: number;
@@ -79,6 +85,18 @@ export interface StoreSetting {
 
   // 商店服务配置
   storeServiceConfig?: string;
+
+  // ICP备案号
+  icpNumber?: string;
+
+  // ICP备案链接
+  icpLink?: string;
+
+  // 公安备案号
+  policeNumber?: string;
+
+  // 公安备案链接
+  policeLink?: string;
 
   // 紧急消息
   urgentMessage?: string;

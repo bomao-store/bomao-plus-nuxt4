@@ -1,14 +1,18 @@
 <script setup lang="ts">
 // 用户评论数据
 import {ref} from "vue";
-import {HOME_REVIEWS} from "~/utils/home-reviews";
+import {resolveHomeReviews} from "~/utils/home-reviews";
+import {useSettingStore} from "~/store/useSettingStore";
 
 // 轮播图当前索引
 const carouselActiveIndex = ref(0);
 // 轮播图引用
 const carousel = ref<any>(null);
 
-const reviews = HOME_REVIEWS;
+const settingStore = useSettingStore();
+const reviews = computed(() =>
+  resolveHomeReviews(settingStore.setting?.homeReviewConfig)
+);
 
 // 生成星级评分显示
 const getRatingStars = (rating: number) => {
@@ -46,7 +50,7 @@ const nextSlide = () => {
 
 <template>
   <!-- Features -->
-  <div class="features-section">
+  <div v-if="reviews.length" class="features-section">
     <div class="container">
       <h2 class="reviews-title">客户的评价</h2>
       <div class="carousel-container">
@@ -64,7 +68,11 @@ const nextSlide = () => {
           <div v-for="review in reviews" :key="review.id" class="review-card">
             <div class="review-header">
               <div class="user-info">
-                <img :src="review.avatar" :alt="review.username" class="user-avatar">
+                <img
+                    :src="review.avatar || '/assets/images/avatars/avatar1.jpeg'"
+                    :alt="review.username"
+                    class="user-avatar"
+                >
                 <div class="user-details">
                   <h3 class="user-name">{{ review.username }}</h3>
                   <div class="rating">
@@ -78,7 +86,7 @@ const nextSlide = () => {
                   </div>
                 </div>
               </div>
-              <div class="review-date">{{ review.date }}</div>
+              <div v-if="review.date" class="review-date">{{ review.date }}</div>
             </div>
             <p class="review-comment">{{ review.comment }}</p>
           </div>
@@ -100,7 +108,7 @@ const nextSlide = () => {
       </div>
       
       <!-- 轮播指示点 -->
-      <div class="carousel-dots-container">
+      <div v-if="reviews.length > 3" class="carousel-dots-container">
         <div class="n-carousel__dots n-carousel__dots--line">
           <div
               class="n-carousel__dot"

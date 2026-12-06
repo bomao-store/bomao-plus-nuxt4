@@ -98,7 +98,7 @@ useHead({
                 :key="item.id"
                 class="nav-item"
                 :class="{ active: currentItem === item.id, disabled: currentItem === item.id }"
-                @click.prevent="currentItem !== item.id && scrollToElement(item.id as string)"
+                @click.prevent="currentItem !== item.id && scrollToElement(item.id as unknown as string)"
             >
               <div class="cover">
                 <van-image

@@ -15,7 +15,8 @@ const openPlacardDialog = () => {
   <van-sticky :offset-top="0">
     <div class="bomaos-nav" safe-area-inset-top>
       <nuxt-link class="common-header--logo" to="/" style="letter-spacing: 0.2px; flex: 1 1 0%;">
-        <img class="icon" width="35" height="35" :src="setting.websiteIcon || '/favicon.svg'">
+        <img class="icon" width="35" height="35" :src="setting.websiteIcon || '/favicon.svg'"
+             :alt="setting.websiteName ? '' : '网站 Logo'">
         <span>{{ setting.websiteName }}</span>
       </nuxt-link>
       <a-button size="middle" @click="openPlacardDialog" round>购前须知</a-button>

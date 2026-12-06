@@ -82,6 +82,7 @@ watch(() => props.visible, (newValue) => {
       style="width: 450px; padding: 0; border-radius: 15px; line-height: 1.2; overflow: hidden;"
       :on-update:show="updateVisible"
       :z-index="1000"
+      aria-label="售后协议"
   >
     <h3 style="margin-left: 20px; margin-top: 18px;">售后协议</h3>
     <van-divider />

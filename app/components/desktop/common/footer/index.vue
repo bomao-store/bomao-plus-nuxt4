@@ -3,30 +3,30 @@
     <div v-if="storeServices.length" class="start-box">
       <div class="container">
         <div class="auto-width join-apy-wrap sm-p-lr-15">
-          <ul style="margin-bottom: 0">
-            <n-row gutter="15">
-              <n-col :span="6" v-for="(item, index) in storeServices" :key="index" >
-                <li :class="{ 'box-sizing-show': index !== (storeServices.length - 1) }">
-                  <img
-                      v-if="isSafeImageUrl(item.icon)"
-                      class="service-icon-img"
-                      :src="item.icon"
-                      :alt="item.name || ''"
-                  />
-                  <div
-                      v-else-if="!isReseller && item.icon"
-                      v-html="item.icon"
-                  ></div>
-                  <svg v-else class="service-icon-default" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M12 2 4 6v6c0 5 3.4 9.7 8 10 4.6-.3 8-5 8-10V6l-8-4Z"/>
-                  </svg>
-                  <div>
-                    <h3 class="font-weight-bold font-size-24">{{ item.name }}</h3>
-                    <p class="color-main-596680">{{ item.summary }}</p>
-                  </div>
-                </li>
-              </n-col>
-            </n-row>
+          <ul class="service-list">
+            <li
+                v-for="(item, index) in storeServices"
+                :key="index"
+                :class="{ 'box-sizing-show': index !== (storeServices.length - 1) }"
+            >
+              <img
+                  v-if="isSafeImageUrl(item.icon)"
+                  class="service-icon-img"
+                  :src="item.icon"
+                  :alt="item.name || ''"
+              />
+              <div
+                  v-else-if="!isReseller && item.icon"
+                  v-html="item.icon"
+              ></div>
+              <svg v-else class="service-icon-default" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2 4 6v6c0 5 3.4 9.7 8 10 4.6-.3 8-5 8-10V6l-8-4Z"/>
+              </svg>
+              <div>
+                <h3 class="font-weight-bold font-size-24">{{ item.name }}</h3>
+                <p class="color-main-596680">{{ item.summary }}</p>
+              </div>
+            </li>
           </ul>
         </div>
       </div>
@@ -38,7 +38,7 @@
             <nav style="margin-right: 15px">
               <div class="title">平台简介</div>
               <div class="turn" style="color: var(--bomaos-gray-6); line-height: 1.5;">
-                {{ setting.introduction }}
+                {{ setting?.introduction }}
               </div>
             </nav>
           </n-col>
@@ -102,8 +102,38 @@
       <div class="container">
         <div class="link-box">
           <div class="container beian">
-            <n-space style="align-items: center;">
-              <span>Copyright © 2025 {{ setting.websiteName }}</span>
+            <n-space style="align-items: center;" :size="10">
+              <span>Copyright © 2025 {{ setting?.websiteName }}</span>
+              <n-divider
+                  v-if="(icpNumber || policeNumber) && setting?.websiteName"
+                  vertical
+                  style="background-color: rgba(255, 255, 255, 0.25);"
+              />
+              <a
+                  v-if="icpNumber"
+                  class="beian-url"
+                  :href="icpLink"
+                  target="_blank"
+                  rel="noopener noreferrer"
+              >{{ icpNumber }}</a>
+              <n-divider
+                  v-if="icpNumber && policeNumber"
+                  vertical
+                  style="background-color: rgba(255, 255, 255, 0.25);"
+              />
+              <a
+                  v-if="policeNumber"
+                  class="beian-url police-filing"
+                  :href="policeLink"
+                  target="_blank"
+                  rel="noopener noreferrer"
+              >
+                <svg class="police-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2 4 5.5v5.7c0 4.7 3.3 8.7 8 10.3 4.7-1.6 8-5.6 8-10.3V5.5L12 2Zm0 2.2 6 2.6v4.4c0 3.8-2.6 7-6 8.4-3.4-1.4-6-4.6-6-8.4V6.8l6-2.6Z"/>
+                  <path d="m12 7 1.2 2.5 2.8.4-2 2 .5 2.8L12 13.4l-2.5 1.3.5-2.8-2-2 2.8-.4L12 7Z"/>
+                </svg>
+                {{ policeNumber }}
+              </a>
             </n-space>
             <n-space justify="center" style="align-items: center;" :size="8">
               <svg class="icon" viewBox="0 0 4761 1024" xmlns="http://www.w3.org/2000/svg" width="90" height="25">
@@ -130,24 +160,25 @@ import {useSettingStore} from "~/store/useSettingStore";
 import {useResellerSiteStore} from "~/store/useResellerSiteStore";
 import {useFeatureSettings} from "~/composables/useFeatureSettings";
 
-const setting = useSettingStore().setting as StoreSetting;
+const settingStore = useSettingStore();
+const setting = computed(() => settingStore.setting as StoreSetting | null);
 const resellerSiteStore = useResellerSiteStore();
 const isReseller = computed(() => resellerSiteStore.isReseller);
 const { features } = useFeatureSettings();
 
 const storeServices = computed(() =>
   parseJsonArray<{ name?: string; summary?: string; icon?: string }>(
-    setting?.storeServiceConfig as string
+    setting.value?.storeServiceConfig as string
   )
 );
 const workTime = computed(() =>
   parseJsonObject<{ operatingHours?: string; weekends?: string; description?: string }>(
-    setting?.workTimeConfig as string
+    setting.value?.workTimeConfig as string
   )
 );
 const customerServices = computed(() =>
   parseJsonArray<{ label?: string; name?: string; url?: string }>(
-    setting?.customerServiceConfig as string
+    setting.value?.customerServiceConfig as string
   )
 );
 
@@ -160,6 +191,26 @@ const isSafeHref = (url?: string) => {
   const value = String(url ?? '').trim();
   return /^(https?:|mailto:|tel:)/i.test(value);
 };
+
+const isSafeLink = (url?: string) => {
+  const value = String(url ?? '').trim();
+  return /^https?:\/\//i.test(value);
+};
+
+const icpNumber = computed(() =>
+  String(setting.value?.icpNumber ?? '').trim()
+);
+const policeNumber = computed(() =>
+  String(setting.value?.policeNumber ?? '').trim()
+);
+const icpLink = computed(() => {
+  const url = String(setting.value?.icpLink ?? '').trim();
+  return isSafeLink(url) ? url : 'https://beian.miit.gov.cn/';
+});
+const policeLink = computed(() => {
+  const url = String(setting.value?.policeLink ?? '').trim();
+  return isSafeLink(url) ? url : 'https://beian.mps.gov.cn/';
+});
 </script>
 
 <style scoped lang="less">
@@ -200,11 +251,18 @@ html.van-theme-dark .start-box {
   margin: 0 auto;
 }
 
-.join-apy-wrap li {
-  position: relative;
+.join-apy-wrap .service-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 20px;
+  row-gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .join-apy-wrap li {
+  position: relative;
   display: flex;
   justify-content: center;
 }
@@ -260,11 +318,25 @@ html.van-theme-dark .start-box {
 
 
 .beian-url {
-  color: var(--bomaos-gray-9);
+  color: rgba(255, 255, 255, 0.72);
+  transition: color 0.2s;
 }
 
 .beian-url:hover {
-  color: var(--bomaos-gray-1);
+  color: #fff;
+}
+
+.police-filing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+
+.police-icon {
+  width: 14px;
+  height: 14px;
+  color: #0291fe;
 }
 
 .bomaos-tools-widget {

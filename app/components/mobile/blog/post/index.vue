@@ -541,7 +541,7 @@ useHead({
       padding: 2px 5px;
       border-radius: 4px;
       background: var(--bomaos-color-2);
-      color: var(--bomaos-color-primary);
+      color: var(--bomaos-color-primary-text);
       font-size: 0.92em;
     }
 

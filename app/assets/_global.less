@@ -11,6 +11,10 @@
   --bomaos-color-primary-border: #F56C6C6b;
   --bomaos-color-link: #F56C6C;
   --bomaos-color-danger: #F56C6C;
+  /* 主色作为浅色背景上的文字时使用加深版本，保证对比度 ≥ 4.5:1 */
+  --bomaos-color-primary-text: color-mix(in srgb, var(--bomaos-color-primary) 65%, #000000);
+  /* 面包屑等次要文字，在 #f7f7f7 页面上对比度 ≥ 4.5:1 */
+  --bomaos-breadcrumb-text: #5b6470;
   /* 主色衍生色跟随白标主题色，避免分销站点仍出现默认红色底 */
   --bomaos-color-1: color-mix(in srgb, var(--bomaos-color-primary) 16%, transparent);
   --bomaos-color-2: color-mix(in srgb, var(--bomaos-color-primary) 5%, transparent);
@@ -89,6 +93,9 @@ html.van-theme-dark {
   --bomaos-color-1: color-mix(in srgb, var(--bomaos-color-primary) 24%, transparent);
   --bomaos-color-2: color-mix(in srgb, var(--bomaos-color-primary) 14%, transparent);
   --bomaos-color-3: rgba(255, 255, 255, 0.06);
+  /* 深色背景上的主题色文字需要提亮 */
+  --bomaos-color-primary-text: color-mix(in srgb, var(--bomaos-color-primary) 55%, #ffffff);
+  --bomaos-breadcrumb-text: #9da9b5;
 
   /* 文本 */
   --bomaos-color-dark: #bbbbbb;

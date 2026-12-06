@@ -145,6 +145,19 @@ if (process.client) {
     });
     Crisp.load();
   }
+
+  // 从后台标签页切回前台时刷新站点设置，避免 Footer 等区域一直使用旧配置。
+  const refreshSettingOnVisible = () => {
+    if (document.visibilityState === 'visible') {
+      settingStore.fetchSettingInfo(true).catch(() => {});
+    }
+  };
+  onMounted(() => {
+    document.addEventListener('visibilitychange', refreshSettingOnVisible);
+  });
+  onBeforeUnmount(() => {
+    document.removeEventListener('visibilitychange', refreshSettingOnVisible);
+  });
 }
 </script>
 

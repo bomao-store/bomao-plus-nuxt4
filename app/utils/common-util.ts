@@ -28,6 +28,11 @@ export function isUrlInBlackTokenList(url: string): boolean {
 export function getNameAndColor(type: string): TypeColorMapping {
     const mapping: { [key: string]: TypeColorMapping } = {
         balance: { name: '余额', color: '#ffbd27', icon: '/assets/images/payment/balance.svg' },
+        paypal: {
+            name: 'PayPal',
+            color: '#003087',
+            icon: '/assets/images/payment/paypal.svg'
+        },
         xunhu_wxpay: {
             name: '微信',
             color: '#1fbe1f',
@@ -151,6 +156,9 @@ export function getNameAndColor(type: string): TypeColorMapping {
     }
     if (key === 'balance' || key.startsWith('balance_')) {
         return mapping.balance;
+    }
+    if (key.startsWith('paypal')) {
+        return mapping.paypal;
     }
     return {
         name: type || '其他',

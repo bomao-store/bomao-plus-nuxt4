@@ -88,6 +88,7 @@ onUnmounted(() => {
       style="width: 350px; padding: 0; border-radius: 15px; line-height: 1.2; overflow: hidden;"
       :on-update:show="updateVisible"
       :z-index="1000"
+      :aria-label="paymentResult.paymentType === 'alipay' ? '扫码支付' : '确认订单'"
   >
     <h3 style="margin-left: 20px; margin-top: 18px;">{{ paymentResult.paymentType === 'alipay' ? '扫码支付' : '确认订单' }}</h3>
     <van-divider />

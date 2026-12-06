@@ -1,3 +1,5 @@
+import { parseJsonArray } from '~/utils/safe-json';
+
 export interface HomeReview {
   id: number;
   avatar: string;
@@ -5,6 +7,41 @@ export interface HomeReview {
   rating: number;
   comment: string;
   date: string;
+}
+
+type HomeReviewConfigItem = Partial<Omit<HomeReview, 'id'>> & {
+  id?: number;
+};
+
+const normalizeRating = (value: unknown) => {
+  const rating = Number(value);
+  if (!Number.isFinite(rating)) {
+    return 5;
+  }
+  return Math.min(5, Math.max(0, Math.round(rating)));
+};
+
+/** 解析后台配置的首页评价 JSON */
+export function parseHomeReviews(value?: string | null): HomeReview[] {
+  return parseJsonArray<HomeReviewConfigItem>(value)
+    .map((item, index) => ({
+      id: index + 1,
+      avatar: String(item.avatar ?? '').trim(),
+      username: String(item.username ?? '').trim(),
+      rating: normalizeRating(item.rating),
+      comment: String(item.comment ?? '').trim(),
+      date: String(item.date ?? '').trim()
+    }))
+    .filter((item) => item.username || item.comment);
+}
+
+/**
+ * 优先使用后台配置的评价；未配置时继续使用内置默认评价，
+ * 保证已有站点升级后的展示不变。
+ */
+export function resolveHomeReviews(value?: string | null): HomeReview[] {
+  const configured = parseHomeReviews(value);
+  return configured.length ? configured : HOME_REVIEWS;
 }
 
 // 首页客户评价（桌面端轮播与移动端评价区共用）

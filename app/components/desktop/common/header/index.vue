@@ -39,7 +39,8 @@ onBeforeUnmount(() => {
   >
     <div class="container main-header">
       <nuxt-link class="common-header--logo" to="/" prefetch style="letter-spacing: 0.2px; flex: 1 1 0%;">
-        <img class="icon" width="35" height="35" :src="setting.websiteIcon || '/favicon.svg'">
+        <img class="icon" width="35" height="35" :src="setting.websiteIcon || '/favicon.svg'"
+             :alt="setting.websiteName ? '' : '网站 Logo'">
         <span>{{ setting.websiteName }}</span>
       </nuxt-link>
       <div class="common-header--nav">
@@ -160,7 +161,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--bomaos-color-primary-border);
   border-radius: 5px;
   padding: 4.8px 15px;
-  color: var(--bomaos-color-primary);
+  color: var(--bomaos-color-primary-text);
   line-height: 24px;
   font-size: 14px;
   font-weight: 400;

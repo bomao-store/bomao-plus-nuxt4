@@ -18,7 +18,7 @@ export default defineNuxtConfig({
   app: {
     pageTransition: {name: 'fade-slide-y', mode: 'out-in'},
     head: {
-      viewport: 'width=device-width, initial-scale=1, maximum-scale=1',
+      viewport: 'width=device-width, initial-scale=1',
       charset: 'utf-8',
       htmlAttrs: {
         lang: 'zh-CN'

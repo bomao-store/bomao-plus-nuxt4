@@ -8,14 +8,18 @@ import {listClassifyDtos} from "~/api/product/classify";
 
 const setting = useSettingStore().setting as StoreSetting;
 const route = useRoute();
+const gridMode = Number(setting.productListStyle ?? 0) === 1;
 
 // 当前搜索关键词
 const searchQuery = ref<string[]>([]);
 
-// 客户端切换回首页时使用 lazy 获取，先渲染页面骨架，避免被接口阻塞
-const classifyQuery = useAsyncData("read_classify_list", () => listClassifyDtos(), {
-  lazy: import.meta.client
-});
+// 客户端切换回首页时使用 lazy 获取，先渲染页面骨架，避免被接口阻塞。
+// 宫格模式由商品分页接口自行取数，不再加载全量分类+商品数据。
+const classifyQuery = useAsyncData(
+    "read_classify_list",
+    () => gridMode ? Promise.resolve([] as ClassifyDto[]) : listClassifyDtos(),
+    { lazy: import.meta.client }
+);
 const classifyList = computed<ClassifyDto[]>(
     () => (classifyQuery.data.value ?? []) as ClassifyDto[]
 );
@@ -152,7 +156,7 @@ useSeoMeta({
           </n-card>
           <desktop-common-home-carousel v-else />
         </div>
-        <n-row gutter="15" style="display: block;">
+        <n-row v-if="!gridMode" gutter="15" style="display: block;">
           <n-col :span="7" class="sticky">
             <n-card :bordered="false" :segmented="{
             content: true,
@@ -311,6 +315,7 @@ useSeoMeta({
             </desktop-common-empty>
           </n-col>
         </n-row>
+        <desktop-home-product-grid v-else />
       </div>
     </div>
     <desktop-common-home-feature v-if="setting.showHomeReviews !== 0" />

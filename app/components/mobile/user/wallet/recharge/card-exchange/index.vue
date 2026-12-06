@@ -77,17 +77,16 @@ const changeCaptcha = () => {
  */
 const submitLoading = ref<boolean>(false);
 
-// 开始前先开启加载
-const starLoading = () => {
-  submitLoading.value = true;
-}
-
 const onSubmit = () => {
   if (submitLoading.value) {
     return;
   }
   submitLoading.value = true;
-  formRef.value?.validate((errors) => {
+  if (!formRef.value) {
+    submitLoading.value = false;
+    return;
+  }
+  formRef.value.validate((errors) => {
     if (!errors) {
       const hide = messageLoading('正在兑换中...', 0);
       updateExchange(form).then((d) => {
@@ -176,8 +175,7 @@ watch(() => props.visible, (visible) => {
               size="large"
               style="flex-shrink: inherit;"
               :loading="submitLoading"
-              @click="starLoading"
-              v-debounce="onSubmit"
+              @click="onSubmit"
           >
             立即兑换
           </n-button>

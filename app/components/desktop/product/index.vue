@@ -29,6 +29,18 @@ const requestURL = useRequestURL();
 const route = useRoute();
 const token = useCookie("token");
 
+/**
+ * 面包屑默认文字色对比度不足，这里跟随主题切换：
+ * 浅色用加深的灰，深色用提亮的灰；hover 使用加深/提亮的主题色。
+ */
+const breadcrumbThemeOverrides = {
+  itemTextColor: 'var(--bomaos-breadcrumb-text)',
+  itemTextColorActive: 'var(--bomaos-breadcrumb-text)',
+  itemTextColorHover: 'var(--bomaos-color-primary-text)',
+  itemTextColorPressed: 'var(--bomaos-color-primary-text)',
+  separatorColor: 'var(--bomaos-breadcrumb-text)'
+};
+
 const setting = useSettingStore().setting || ({} as StoreSetting);
 const { features } = useFeatureSettings();
 if (!setting) {
@@ -582,7 +594,7 @@ useProductSeo({product, sku: category, httpStatus});
 <template>
   <div class="container">
     <div v-if="product && product.status === 1" style="margin: 15px 0; min-height: calc(100vh - 461px)">
-      <n-breadcrumb>
+      <n-breadcrumb :theme-overrides="breadcrumbThemeOverrides">
         <n-breadcrumb-item><nuxt-link to="/">全部商品</nuxt-link></n-breadcrumb-item>
         <n-breadcrumb-item>{{ product.classifyName }}</n-breadcrumb-item>
         <n-breadcrumb-item>{{ product.name }}</n-breadcrumb-item>
@@ -1264,7 +1276,7 @@ useProductSeo({product, sku: category, httpStatus});
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--bomaos-color-2);
-  color: var(--bomaos-color-primary);
+  color: var(--bomaos-color-primary-text);
   font-size: 12px;
 
   .anticon {
@@ -1385,7 +1397,7 @@ useProductSeo({product, sku: category, httpStatus});
       padding: 2px 6px;
       border-radius: 4px;
       background: var(--bomaos-color-2);
-      color: var(--bomaos-color-primary);
+      color: var(--bomaos-color-primary-text);
     }
   }
 }
@@ -1469,7 +1481,7 @@ useProductSeo({product, sku: category, httpStatus});
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--bomaos-color-2);
-  color: var(--bomaos-color-primary);
+  color: var(--bomaos-color-primary-text);
   font-size: 12px;
 }
 

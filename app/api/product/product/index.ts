@@ -1,5 +1,31 @@
 import request from "~/composables/request";
-import type {Product, ProductParam,} from './model';
+import type {PageResult} from '@/api';
+import type {Product, ProductDto, ProductParam} from './model';
+
+/**
+ * 首页宫格商品分页参数
+ */
+export interface HomeProductPageParam {
+  page?: number;
+  pageSize?: number;
+  classifyId?: number;
+  name?: string;
+}
+
+/**
+ * 首页宫格商品分页（公开接口）
+ */
+export async function getHomeProductPage(params?: HomeProductPageParam) {
+  const res = await request.get<PageResult<ProductDto>>(
+    '/product/product/home-page',
+    params,
+    { server: true }
+  );
+  if (res.code === 0 && res.data) {
+    return res.data;
+  }
+  return Promise.reject(new Error(res.message));
+}
 
 /**
  * 查询角色列表

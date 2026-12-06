@@ -34,6 +34,42 @@ const mdi = new MarkdownIt({
   },
 })
 
+/**
+ * 后台 Markdown 的“文字颜色”工具会写入：
+ * <span style="color:#ff0000">文字</span>
+ * 这里只识别这一种安全写法，html:false 下也能渲染颜色，
+ * 其他原始 HTML 仍然按普通文本转义。
+ */
+const colorSpanOpen = /^<span\s+style="color:\s*(#[0-9a-fA-F]{3,8})\s*;?\s*"\s*>/;
+const colorSpanClose = /^<\/span>/;
+
+mdi.inline.ruler.before('text', 'color_span', (state: any, silent: boolean) => {
+  const source = state.src.slice(state.pos);
+  const open = colorSpanOpen.exec(source);
+  const closing = colorSpanClose.test(source);
+  if (!open && !closing) {
+    return false;
+  }
+  if (!silent) {
+    if (open) {
+      const token = state.push('color_span_open', 'span', 1);
+      token.meta = { color: open[1] };
+      state.pos += open[0].length;
+    } else {
+      state.push('color_span_close', 'span', -1);
+      state.pos += '</span>'.length;
+    }
+    return true;
+  }
+  state.pos += open ? open[0].length : '</span>'.length;
+  return true;
+});
+mdi.renderer.rules.color_span_open = (tokens, idx) => {
+  const color = String(tokens[idx].meta?.color ?? '#000000');
+  return `<span style="color:${color}">`;
+};
+mdi.renderer.rules.color_span_close = () => '</span>';
+
 mdi.use(mila as any, { attrs: { target: '_blank', rel: 'noopener' } })
 mdi.use(mdKatex, { blockClass: 'katexmath-block rounded-md p-[10px]', errorColor: ' #cc0000' })
 

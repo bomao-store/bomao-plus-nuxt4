@@ -149,17 +149,16 @@ const onBlurMoney = () => {
  */
 const submitLoading = ref<boolean>(false);
 
-// 开始前先开启加载
-const starLoading = () => {
-  submitLoading.value = true;
-}
-
 const onSubmit = () => {
   if (submitLoading.value) {
     return;
   }
   submitLoading.value = true;
-  formRef.value?.validate((errors) => {
+  if (!formRef.value) {
+    submitLoading.value = false;
+    return;
+  }
+  formRef.value.validate((errors) => {
     if (!errors) {
       showLoadingToast({
         duration: 0,
@@ -265,8 +264,7 @@ watch(() => props.visible, (visible) => {
             block
             type="primary"
             :loading="submitLoading"
-            @click="starLoading"
-            v-debounce="onSubmit"
+            @click="onSubmit"
         >
           立即充值
         </van-button>

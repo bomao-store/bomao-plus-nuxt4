@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useSettingStore } from '~/store/useSettingStore';
-import { HOME_REVIEWS } from '~/utils/home-reviews';
+import { resolveHomeReviews } from '~/utils/home-reviews';
 
 const settingStore = useSettingStore();
 
@@ -35,8 +35,35 @@ const customerServices = computed(() =>
 
 const isSafeHref = (url?: string) => /^(https?:|mailto:|tel:)/i.test(String(url ?? '').trim());
 
+const icpNumber = computed(() =>
+  String(settingStore.setting?.icpNumber ?? '').trim()
+);
+const policeNumber = computed(() =>
+  String(settingStore.setting?.policeNumber ?? '').trim()
+);
+const icpHref = computed(() => {
+  const url = String(settingStore.setting?.icpLink ?? '').trim();
+  return /^https?:\/\//i.test(url) ? url : 'https://beian.miit.gov.cn/';
+});
+const policeHref = computed(() => {
+  const url = String(settingStore.setting?.policeLink ?? '').trim();
+  return /^https?:\/\//i.test(url) ? url : 'https://beian.mps.gov.cn/';
+});
+const hasCopyright = computed(
+  () =>
+    !!(
+      settingStore.setting?.websiteName
+      || icpNumber.value
+      || policeNumber.value
+    )
+);
+
 const getRatingStars = (rating: number) =>
   Array.from({ length: 5 }, (_, index) => index < rating);
+
+const reviews = computed(() =>
+  resolveHomeReviews(settingStore.setting?.homeReviewConfig)
+);
 
 const year = new Date().getFullYear();
 </script>
@@ -78,14 +105,18 @@ const year = new Date().getFullYear();
 
     <!-- 客户评价 -->
     <section
-        v-if="settingStore.setting?.showHomeReviews !== 0"
+        v-if="settingStore.setting?.showHomeReviews !== 0 && reviews.length"
         class="m-panel"
     >
       <h2 class="m-panel-title">客户的评价</h2>
       <div class="m-review-track">
-        <article v-for="review in HOME_REVIEWS" :key="review.id" class="m-review-card">
+        <article v-for="review in reviews" :key="review.id" class="m-review-card">
           <header class="m-review-head">
-            <img class="m-review-avatar" :src="review.avatar" :alt="review.username">
+            <img
+                class="m-review-avatar"
+                :src="review.avatar || '/assets/images/avatars/avatar1.jpeg'"
+                :alt="review.username"
+            >
             <div class="m-review-user">
               <h3>{{ review.username }}</h3>
               <div class="m-review-stars" aria-hidden="true">
@@ -96,7 +127,7 @@ const year = new Date().getFullYear();
                 >★</span>
               </div>
             </div>
-            <span class="m-review-date">{{ review.date }}</span>
+            <span v-if="review.date" class="m-review-date">{{ review.date }}</span>
           </header>
           <p class="m-review-comment">{{ review.comment }}</p>
         </article>
@@ -145,8 +176,17 @@ const year = new Date().getFullYear();
       </div>
     </section>
 
-    <p v-if="settingStore.setting?.websiteName" class="m-copyright">
-      © {{ year }} {{ settingStore.setting.websiteName }}
+    <p v-if="hasCopyright" class="m-copyright">
+      <template v-if="icpNumber">
+        <a :href="icpHref" target="_blank" rel="noopener noreferrer">{{ icpNumber }}</a>
+        <span v-if="policeNumber" class="m-filing-sep">|</span>
+      </template>
+      <a v-if="policeNumber" :href="policeHref" target="_blank" rel="noopener noreferrer">
+        {{ policeNumber }}
+      </a>
+      <span v-if="settingStore.setting?.websiteName">
+        © {{ year }} {{ settingStore.setting.websiteName }}
+      </span>
     </p>
   </div>
 </template>
@@ -417,11 +457,29 @@ const year = new Date().getFullYear();
 }
 
 .m-copyright {
-  text-align: center;
-  padding: 15px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 15px 12px;
   font-size: 12px;
   color: var(--bomaos-gray-6);
   background-color: var(--bomaos-background-2);
+  text-align: center;
+
+  a {
+    color: var(--bomaos-gray-6);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--bomaos-color-primary);
+  }
+}
+
+.m-filing-sep {
+  color: var(--bomaos-gray-5);
 }
 
 /* 暗黑模式下提高次要文字的对比度，避免帮助信息发灰、发虚 */

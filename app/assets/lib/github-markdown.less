@@ -144,7 +144,8 @@ html {
 .markdown-body a {
   background-color: transparent;
   color: var(--color-accent-fg);
-  text-decoration: none;
+  /* 正文中的链接不能只靠颜色区分，需保留下划线 */
+  text-decoration: underline;
 }
 
 .markdown-body abbr[title] {
