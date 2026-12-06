@@ -74,6 +74,9 @@ export interface Product {
   // 自定义输入框内容
   customInput?: string;
 
+  // 指定支付方式（JSON 数组，存支付配置 ID；空表示全部启用）
+  payConfigIds?: string;
+
   // 是否启用类别
   categoryEnabled?: number;
 

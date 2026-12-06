@@ -139,9 +139,6 @@ useSeoMeta({
   <div>
     <div class="container">
       <div style="margin: 15px 0">
-<!--        <n-card :bordered="false" :content-style="{padding: '20px'}">-->
-<!--          <common-view-md :content="setting.placard as string" />-->
-<!--        </n-card>-->
         <div style="margin-bottom: 15px">
           <n-card
               v-if="setting.homeCarouselMode === 1"

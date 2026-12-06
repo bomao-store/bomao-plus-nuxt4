@@ -21,7 +21,7 @@ import {
   SafetyCertificateOutlined,
   ThunderboltOutlined
 } from "@ant-design/icons-vue";
-import {formatAmount, getShippingTypeName, getShippingTypeTagType} from "~/utils/common-util";
+import {formatAmount, getShippingTypeName, getShippingTypeTagType, parseIdList} from "~/utils/common-util";
 import {useSettingStore} from "~/store/useSettingStore";
 import type {StoreSetting} from "~/api/settings/store-setting/model";
 import {useFeatureSettings} from "~/composables/useFeatureSettings";
@@ -149,6 +149,7 @@ const { form } = useFormData<CreateOrdersParam>({
   couponCode: '',
   number: undefined,
   paymentType: '',
+  payConfigId: undefined,
   // 初始化动态字段对象
   dynamicFields: {},
   receiverName: '',
@@ -318,8 +319,14 @@ const reviewTabLabel = computed(
 /**
  * 获取支付渠道列表
  */
+const productPayConfigIds = parseIdList(product.value.payConfigIds);
 await useAsyncData("read_pay_config", async () => listPayConfigs()).then((d) => {
   paymentList.value = (d.data.value ?? []).filter((config) => {
+    // 商品指定了支付方式时，只保留选中的配置
+    if (productPayConfigIds.length > 0 &&
+        !productPayConfigIds.includes(Number(config.id))) {
+      return false;
+    }
     // 判断是否开启商品
     if (config.isProduct === 1) {
       // 如果开启商品，根据设备类型进一步过滤
@@ -387,6 +394,7 @@ watch(() => route.query.sku, (value) => {
 const onSwitchPayment = (value: PayConfig) => {
   paymentActiveType.value = value.id as number;
   form.paymentType = value.driver as string;
+  form.payConfigId = value.id;
 }
 
 /**
@@ -1158,9 +1166,16 @@ useProductSeo({product, sku: category, httpStatus});
                   </div>
                 </template>
               </n-card>
+
             </a-space>
           </n-col>
         </n-row>
+        <common-product-recommendations
+            v-if="product.productId"
+            :product-id="product.productId"
+            :classify-id="product.classifyId"
+            style="margin-top: 15px"
+        />
       </div>
       <desktop-product-submit-dialog
           v-model:visible="showSubmitDialog"

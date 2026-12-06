@@ -9,7 +9,7 @@ import type {CreateOrdersParam, PaymentResult} from "~/api/income/orders/model";
 import {createOrder} from "~/api/income/orders";
 import {listPayConfigs} from "~/api/settings/pay-config";
 import type {PayConfig} from "~/api/settings/pay-config/model";
-import {formatAmount, getShippingTypeName, getShippingTypeTagType} from "~/utils/common-util";
+import {formatAmount, getShippingTypeName, getShippingTypeTagType, parseIdList} from "~/utils/common-util";
 import {
   CommentOutlined,
   CustomerServiceOutlined,
@@ -79,6 +79,7 @@ const { form } = useFormData<CreateOrdersParam>({
   couponCode: '',
   number: undefined,
   paymentType: '',
+  payConfigId: undefined,
   // 初始化动态字段对象
   dynamicFields: {},
   receiverName: '',
@@ -225,8 +226,14 @@ const {data: productReviewSummary} = await useAsyncData(
 /**
  * 获取支付渠道列表
  */
+const productPayConfigIds = parseIdList(product.value.payConfigIds);
 await useAsyncData("read_pay_config", async () => listPayConfigs()).then((d) => {
   paymentList.value = (d.data.value ?? []).filter((config) => {
+    // 商品指定了支付方式时，只保留选中的配置
+    if (productPayConfigIds.length > 0 &&
+        !productPayConfigIds.includes(Number(config.id))) {
+      return false;
+    }
     // 判断是否开启商品
     if (config.isProduct === 1) {
       // 如果开启商品，根据设备类型进一步过滤
@@ -294,6 +301,7 @@ watch(() => route.query.sku, (value) => {
 const onSwitchPayment = (value: PayConfig) => {
   paymentActiveType.value = value.id as number;
   form.paymentType = value.driver as string;
+  form.payConfigId = value.id;
 }
 
 /**
@@ -928,6 +936,13 @@ useProductSeo({product, sku: category, httpStatus});
             compact
         />
       </n-card>
+      <common-product-recommendations
+          v-if="product.productId"
+          :product-id="product.productId"
+          :classify-id="product.classifyId"
+          compact
+          style="margin-top: 15px"
+      />
       <mobile-product-submit-dialog
           v-model:visible="showSubmitDialog"
           :payment-result="paymentResult"

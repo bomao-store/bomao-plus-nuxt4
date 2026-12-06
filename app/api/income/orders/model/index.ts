@@ -188,6 +188,8 @@ export interface CreateOrdersParam {
   number?: number;
   // 支付方式
   paymentType?: string;
+  // 支付配置ID（同一驱动可配置多个渠道时用于精确匹配）
+  payConfigId?: number;
   // 动态字段
   dynamicFields?: Record<string, any>;
   // 收货人姓名

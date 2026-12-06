@@ -33,6 +33,11 @@ export function getNameAndColor(type: string): TypeColorMapping {
             color: '#003087',
             icon: '/assets/images/payment/paypal.svg'
         },
+        stripe: {
+            name: 'Stripe',
+            color: '#635BFF',
+            icon: '/assets/images/payment/stripe.svg'
+        },
         xunhu_wxpay: {
             name: '微信',
             color: '#1fbe1f',
@@ -157,6 +162,9 @@ export function getNameAndColor(type: string): TypeColorMapping {
     if (key === 'balance' || key.startsWith('balance_')) {
         return mapping.balance;
     }
+    if (key.startsWith('stripe')) {
+        return mapping.stripe;
+    }
     if (key.startsWith('paypal')) {
         return mapping.paypal;
     }
@@ -165,6 +173,32 @@ export function getNameAndColor(type: string): TypeColorMapping {
         color: '#8c8c8c',
         icon: '/assets/images/payment/balance.svg'
     }
+}
+
+/**
+ * 解析后台保存的 ID 列表（JSON 数组，兼容逗号分隔的旧数据）。
+ * 空值或非法内容返回空数组，调用方据此判断“未限制”。
+ */
+export function parseIdList(raw?: string | null): number[] {
+    const value = String(raw ?? '').trim();
+    if (!value || value === 'null') {
+        return [];
+    }
+    const normalize = (items: unknown[]) => {
+        const ids = items
+            .map((item) => Number(item))
+            .filter((id) => Number.isInteger(id) && id > 0);
+        return Array.from(new Set(ids));
+    };
+    try {
+        const parsed = JSON.parse(value);
+        if (Array.isArray(parsed)) {
+            return normalize(parsed);
+        }
+    } catch {
+        // 不是 JSON 时继续按逗号分隔解析
+    }
+    return normalize(value.split(','));
 }
 
 /**

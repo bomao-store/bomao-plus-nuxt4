@@ -256,15 +256,17 @@ onBeforeUnmount(() => {
                 {{ isExpanded(review.id) ? '收起' : '查看更多' }}
               </button>
               <div v-if="review.images?.length" class="pr-item__images">
-                <n-image
-                    v-for="(image, index) in review.images"
-                    :key="index"
-                    :src="image"
-                    width="88"
-                    height="88"
-                    object-fit="cover"
-                    class="pr-item__image"
-                />
+                <n-image-group>
+                  <n-image
+                      v-for="(image, index) in review.images"
+                      :key="index"
+                      :src="image"
+                      width="88"
+                      height="88"
+                      object-fit="cover"
+                      class="pr-item__image"
+                  />
+                </n-image-group>
               </div>
             </div>
           </article>
