@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type {Product} from "~/api/product/product/model";
 import {getProduct} from "~/api/product/product";
+import {getProductReviews} from "~/api/product/review";
 import type {ProductSku} from "~/api/product/sku/model";
 import {useProductSkuSelection} from "~/composables/useProductSkuSelection";
 import type {FormInst} from "naive-ui";
@@ -41,7 +42,51 @@ const breadcrumbThemeOverrides = {
   separatorColor: 'var(--bomaos-breadcrumb-text)'
 };
 
-const setting = useSettingStore().setting || ({} as StoreSetting);
+const settingStore = useSettingStore();
+const setting = settingStore.setting || ({} as StoreSetting);
+const productReviewEnabled = computed(
+    () => Number(settingStore.setting?.enableProductReview ?? 1) === 1
+);
+
+/** 评论 Tab 支持 ?tab=reviews 直达，SSR 时也能直接选中 */
+const tabQuery = Array.isArray(route.query.tab) ? route.query.tab[0] : route.query.tab;
+const activeTab = ref(
+    tabQuery === 'reviews' && productReviewEnabled.value ? '用户评论' : '商品详情'
+);
+const onTabChange = (value: string | number) => {
+  const tab = String(value);
+  const query: Record<string, any> = {...route.query};
+  if (tab === '用户评论' && productReviewEnabled.value) {
+    query.tab = 'reviews';
+  } else {
+    delete query.tab;
+  }
+  const currentTab = Array.isArray(route.query.tab)
+      ? route.query.tab[0]
+      : route.query.tab;
+  const nextTab = tab === '用户评论' && productReviewEnabled.value
+      ? 'reviews'
+      : undefined;
+  if (currentTab === nextTab) {
+    return;
+  }
+  navigateTo({path: route.path, query, hash: route.hash}, {replace: true});
+};
+watch(
+    () => route.query.tab,
+    (value) => {
+      const tab = Array.isArray(value) ? value[0] : value;
+      activeTab.value = tab === 'reviews' && productReviewEnabled.value
+          ? '用户评论'
+          : '商品详情';
+    }
+);
+watch(productReviewEnabled, (enabled) => {
+  if (!enabled) {
+    activeTab.value = '商品详情';
+  }
+});
+
 const { features } = useFeatureSettings();
 if (!setting) {
   useSettingStore().fetchSettingInfo()
@@ -247,6 +292,28 @@ if (product.value.productId) {
     }, 500)
   }
 }
+
+/**
+ * 评论 Tab 数量与评论组件共用同一个 useAsyncData key，
+ * 保证 SSR 只请求一次，首屏 Tab 就能显示评论数量。
+ */
+const {data: reviewTabSummary} = await useAsyncData(
+    `product_reviews_${product.value.productId ?? 0}`,
+    () => {
+      if (!product.value.productId || !productReviewEnabled.value) {
+        return Promise.resolve(null);
+      }
+      return getProductReviews({
+        productId: product.value.productId,
+        page: 1,
+        limit: 5
+      });
+    },
+    {default: () => null}
+);
+const reviewTabLabel = computed(
+    () => `用户评论 (${Number(reviewTabSummary.value?.count ?? 0)})`
+);
 
 /**
  * 获取支付渠道列表
@@ -658,7 +725,7 @@ useProductSeo({product, sku: category, httpStatus});
                             <div style="display: flex; flex-direction: row; align-items: center; justify-content: space-between;">
                               <h4>推广链接</h4>
                               <n-gradient-text
-                                  gradient="linear-gradient(90deg, #ffa3a3, #F56C6C 25%, #ffa3a3 50%, #F56C6C 75%, #ffa3a3)"
+                                  gradient="linear-gradient(90deg, #A0CFFF, #409EFF 25%, #A0CFFF 50%, #409EFF 75%, #A0CFFF)"
                               >
                                 预估收入: ¥ {{ estimatedRebate.toFixed(2) }}
                               </n-gradient-text>
@@ -775,36 +842,45 @@ useProductSeo({product, sku: category, httpStatus});
                 </template>
 
               </n-card>
-              <common-product-specs :product="product" :category="category" />
               <n-card
-                  class="product-detail-card"
                   :bordered="false"
-                  :segmented="{
-                    content: true,
-                    footer: 'soft'
-                  }"
-                  :header-style="{padding: '15px 20px'}"
-                  :content-style="{padding: '20px', minHeight: '410px'}"
+                  content-style="padding: 0;"
               >
-                <template #header>
-                  <div class="section-head">
-                    <span class="section-head__icon">
-                      <read-outlined />
-                    </span>
-                    <h2 class="section-title">商品详情</h2>
-                  </div>
-                </template>
-                <template #header-extra>
-                  <div class="hot-wrapper">
-                    <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" class="mr-4px"><path d="M11.488 21.754c.294.157.663.156.957-.001c8.012-4.304 8.581-12.713 8.574-15.104a.988.988 0 0 0-.596-.903l-8.05-3.566a1.005 1.005 0 0 0-.813.001L3.566 5.747a.99.99 0 0 0-.592.892c-.034 2.379.445 10.806 8.514 15.115zM8.674 10.293l2.293 2.293l4.293-4.293l1.414 1.414l-5.707 5.707l-3.707-3.707l1.414-1.414z" fill="currentColor"></path></svg>
-                    <span style="margin-left: 5px">人工客服 · 老牌卖家 · 给您更多售后保障</span>
-                  </div>
-                </template>
-                <div class="detail-tip">
-                  <info-circle-outlined />
-                  <span>下单前请仔细阅读商品说明，购买即视为认可商品描述。</span>
-                </div>
-                <common-view-md :content="product.details as string" demote-h1 />
+                <n-tabs
+                    v-model:value="activeTab"
+                    type="line"
+                    size="large"
+                    :bar-width="20"
+                    :tabs-padding="20"
+                    animated
+                    :pane-style="{ padding: '20px', width: 'auto' }"
+                    @update:value="onTabChange"
+                >
+                  <template #suffix>
+                    <div class="hot-wrapper">
+                      <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" class="mr-4px"><path d="M11.488 21.754c.294.157.663.156.957-.001c8.012-4.304 8.581-12.713 8.574-15.104a.988.988 0 0 0-.596-.903l-8.05-3.566a1.005 1.005 0 0 0-.813.001L3.566 5.747a.99.99 0 0 0-.592.892c-.034 2.379.445 10.806 8.514 15.115zM8.674 10.293l2.293 2.293l4.293-4.293l1.414 1.414l-5.707 5.707l-3.707-3.707l1.414-1.414z" fill="currentColor"></path></svg>
+                      <span style="margin-left: 5px">人工客服 · 老牌卖家 · 给您更多售后保障</span>
+                    </div>
+                  </template>
+                  <n-tab-pane name="商品详情" display-directive="show">
+                    <div class="detail-tip">
+                      <info-circle-outlined />
+                      <span>下单前请仔细阅读商品说明，购买即视为认可商品描述。</span>
+                    </div>
+                    <common-view-md :content="product.details as string" demote-h1 />
+                  </n-tab-pane>
+                  <n-tab-pane
+                      v-if="productReviewEnabled"
+                      name="用户评论"
+                      :tab="reviewTabLabel"
+                      display-directive="show"
+                  >
+                    <common-product-reviews
+                        :product-id="product.productId"
+                        :initial-summary="reviewTabSummary"
+                    />
+                  </n-tab-pane>
+                </n-tabs>
               </n-card>
             </a-space>
           </n-col>
@@ -1479,6 +1555,7 @@ useProductSeo({product, sku: category, httpStatus});
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
+  margin-right: 20px;
   border-radius: 999px;
   background: var(--bomaos-color-2);
   color: var(--bomaos-color-primary-text);
@@ -1493,7 +1570,7 @@ html.van-theme-dark .nav-item {
   }
 
   &.active {
-    background-color: rgba(245, 108, 108, 0.18);
+    background-color: rgba(64, 158, 255, 0.18);
     background-color: color-mix(in srgb, var(--bomaos-color-primary) 18%, transparent);
     color: #f7b1b1;
     color: color-mix(in srgb, var(--bomaos-color-primary) 60%, #ffffff);
@@ -1548,9 +1625,9 @@ html.van-theme-dark .nav-item {
 
   &.active {
     color: var(--bomaos-color-primary);
-    background: var(--bomaos-color-2, rgba(245, 108, 108, 0.05));
+    background: var(--bomaos-color-2, rgba(64, 158, 255, 0.05));
     border-color: var(--bomaos-color-primary);
-    box-shadow: 0 0 0 1px var(--bomaos-color-primary-border, rgba(245, 108, 108, 0.42));
+    box-shadow: 0 0 0 1px var(--bomaos-color-primary-border, rgba(64, 158, 255, 0.42));
   }
 
   &.disabled {
@@ -1561,5 +1638,15 @@ html.van-theme-dark .nav-item {
     opacity: 0.55;
     text-decoration: line-through;
   }
+}
+
+:deep(.n-tabs .n-tabs-bar) {
+  height: 4px;
+  bottom: 8px !important;
+  border-radius: 4px !important;
+}
+
+:deep(.n-tabs .n-tabs-tab-pad) {
+  width: 20px;
 }
 </style>

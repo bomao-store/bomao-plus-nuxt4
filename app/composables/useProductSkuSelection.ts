@@ -19,8 +19,7 @@ export function useProductSkuSelection(product: Ref<Product>) {
   });
 
   /**
-   * 当前选中规格值的图片。规格图片优先于 SKU 封面和商品主图；
-   * 如果当前规格没有图片，则回退到 SKU 封面 / 商品主图。
+   * 当前选中规格值的缩略图，仅作为 SKU 封面的兜底。
    */
   const activeSpecImage = computed<string | undefined>(() => {
     for (const spec of activeSku.value?.specList ?? []) {
@@ -38,9 +37,15 @@ export function useProductSkuSelection(product: Ref<Product>) {
   });
 
   const displayImage = computed<string | undefined>(() => {
+    const skuCover = activeSku.value?.coverImage;
+    // 新生成的 SKU 默认会带商品封面。与商品封面相同的 SKU 封面视为
+    // “未单独设置”，继续让规格缩略图作为主图；真正自定义的 SKU 封面优先。
+    const customSkuCover =
+      skuCover && skuCover !== product.value.coverImage ? skuCover : undefined;
     return (
+      customSkuCover ||
       activeSpecImage.value ||
-      activeSku.value?.coverImage ||
+      skuCover ||
       product.value.coverImage
     );
   });

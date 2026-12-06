@@ -312,7 +312,7 @@ const load = async () => {
   padding: 40px 18px 36px;
   border-radius: 12px;
   border: 1px dashed var(--bomaos-active-color);
-  background: linear-gradient(150deg, rgba(245, 108, 108, 0.06), rgba(245, 108, 108, 0.01));
+  background: linear-gradient(150deg, rgba(64, 158, 255, 0.06), rgba(64, 158, 255, 0.01));
 }
 
 .rc-entry-icon {
@@ -320,7 +320,7 @@ const load = async () => {
   height: 56px;
   margin: 0 auto 14px;
   border-radius: 16px;
-  background: rgba(245, 108, 108, 0.08);
+  background: rgba(64, 158, 255, 0.08);
   color: var(--bomaos-color-primary);
   display: flex;
   align-items: center;

@@ -271,8 +271,8 @@ const stepClass = (state: string) => {
 
 <style scoped lang="less">
 .ra {
-  --ra-soft: rgba(245, 108, 108, 0.08);
-  --ra-soft-strong: rgba(245, 108, 108, 0.12);
+  --ra-soft: rgba(64, 158, 255, 0.08);
+  --ra-soft-strong: rgba(64, 158, 255, 0.12);
 }
 
 /* 状态概览 */
@@ -281,8 +281,8 @@ const stepClass = (state: string) => {
   margin-bottom: 16px;
   background: linear-gradient(
     120deg,
-    rgba(245, 108, 108, 0.07),
-    rgba(245, 108, 108, 0.015)
+    rgba(64, 158, 255, 0.07),
+    rgba(64, 158, 255, 0.015)
   );
 }
 
@@ -409,7 +409,7 @@ const stepClass = (state: string) => {
     background: linear-gradient(
       90deg,
       var(--bomaos-color-primary),
-      rgba(245, 108, 108, 0.35)
+      rgba(64, 158, 255, 0.35)
     );
   }
 }
@@ -597,8 +597,8 @@ const stepClass = (state: string) => {
 
 /* 深色主题下的状态色块 */
 html.van-theme-dark .ra {
-  --ra-soft: rgba(245, 108, 108, 0.18);
-  --ra-soft-strong: rgba(245, 108, 108, 0.28);
+  --ra-soft: rgba(64, 158, 255, 0.18);
+  --ra-soft-strong: rgba(64, 158, 255, 0.28);
 }
 
 html.van-theme-dark .ra-step.failed .ra-step-node {

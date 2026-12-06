@@ -23,7 +23,7 @@ const goBack = () => {
 };
 const year = new Date().getFullYear();
 const isDark = computed(() => darkModeStore.isDark);
-const primaryColor = computed(() => resellerSiteStore.themeColor || '#F56C6C');
+const primaryColor = computed(() => resellerSiteStore.themeColor || '#409EFF');
 const naiveTheme = computed(() => (isDark.value ? darkTheme : lightTheme));
 const brandIcon = computed(
   () => setting?.websiteIcon || setting?.favicon || '/favicon.svg'
@@ -76,7 +76,7 @@ const themeConfig = computed(() => ({
 const withAlpha = (hex: string, alpha: number) => {
   const match = /^#([0-9a-f]{6})$/i.exec(hex);
   if (!match) {
-    return `rgba(245, 108, 108, ${alpha})`;
+    return `rgba(64, 158, 255, ${alpha})`;
   }
   const value = parseInt(match[1], 16);
   return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
@@ -92,9 +92,9 @@ const themeOverrides = computed(() => {
   return {
     common: {
       primaryColor: primary,
-      primaryColorHover: '#F78989',
-      primaryColorPressed: '#D94F4F',
-      primaryColorSuppl: '#F78989',
+      primaryColorHover: '#66B1FF',
+      primaryColorPressed: '#3A8EE6',
+      primaryColorSuppl: '#66B1FF',
       borderRadius: '8px',
       ...(isDark.value
         ? {
@@ -283,7 +283,7 @@ const vanThemeVars = computed(() => ({
   width: 440px;
   height: 440px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(245, 108, 108, 0.32) 0%, transparent 68%);
+  background: radial-gradient(circle, rgba(64, 158, 255, 0.32) 0%, transparent 68%);
   filter: blur(8px);
   pointer-events: none;
 }
@@ -403,7 +403,7 @@ const vanThemeVars = computed(() => ({
   min-height: 100vh;
   overflow: hidden;
   background:
-      radial-gradient(circle at 100% 0%, rgba(245, 108, 108, 0.08), transparent 42%),
+      radial-gradient(circle at 100% 0%, rgba(64, 158, 255, 0.08), transparent 42%),
       var(--bomaos-back);
 }
 
@@ -415,7 +415,7 @@ const vanThemeVars = computed(() => ({
   width: 420px;
   height: 420px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(245, 108, 108, 0.1) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(64, 158, 255, 0.1) 0%, transparent 70%);
   pointer-events: none;
 }
 

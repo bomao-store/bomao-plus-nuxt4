@@ -180,7 +180,7 @@
 }
 
 .latest-activity-card__badge.success {
-  background: linear-gradient(to right, #F56C6C 0%, rgba(245, 108, 108, 0.55) 100%);
+  background: linear-gradient(to right, #409EFF 0%, rgba(64, 158, 255, 0.55) 100%);
 }
 
 .latest-activity-card__badge.error:before {

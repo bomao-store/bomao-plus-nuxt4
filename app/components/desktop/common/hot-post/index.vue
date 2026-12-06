@@ -150,7 +150,7 @@ html.van-theme-dark .nav-item {
   }
 
   &.active {
-    background-color: rgba(245, 108, 108, 0.18);
+    background-color: rgba(64, 158, 255, 0.18);
     background-color: color-mix(in srgb, var(--bomaos-color-primary) 18%, transparent);
     color: #f7b1b1;
     color: color-mix(in srgb, var(--bomaos-color-primary) 60%, #ffffff);

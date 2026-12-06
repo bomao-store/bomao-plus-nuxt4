@@ -218,7 +218,7 @@ html.van-theme-dark .bomao-cost .balance .text div .currency {
 }
 
 .coin-item a {
-  color: #F56C6C;
+  color: #409EFF;
 }
 
 .handler {

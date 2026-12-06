@@ -4,6 +4,7 @@ import type {OrdersDto} from "~/api/income/orders/model";
 import {remindOrder} from "~/api/income/orders";
 import {messageLoading} from "~/utils/message-loading";
 import {debounce} from "lodash-es";
+import {useSettingStore} from "~/store/useSettingStore";
 
 const emit = defineEmits<{
   (e: 'done', data: OrdersDto): void;
@@ -12,6 +13,27 @@ const emit = defineEmits<{
 const props = defineProps<{
   data?: OrdersDto;
 }>();
+
+const settingStore = useSettingStore();
+const reviewEnabled = computed(
+    () => Number(settingStore.setting?.enableProductReview ?? 1) === 1
+);
+const showReview = ref(false);
+const reviewed = ref(Boolean(props.data?.reviewed));
+const canReview = computed(
+    () => reviewEnabled.value && Number(props.data?.status) === 3
+);
+
+watch(
+    () => props.data?.reviewed,
+    (value) => {
+      reviewed.value = Boolean(value);
+    }
+);
+
+const onReviewSuccess = () => {
+  reviewed.value = true;
+};
 
 /**
  * 手动发货中，催促发货
@@ -137,6 +159,17 @@ onBeforeUnmount(() => {
           {{ data.shippingType === 2 ? (data.status === 3 ? '查看物流' : '订单详情') : '查看卡密' }}
         </n-button>
         <n-button
+            v-if="canReview"
+            strong
+            secondary
+            type="warning"
+            style="flex-shrink: inherit"
+            :disabled="reviewed"
+            @click="showReview = true"
+        >
+          {{ reviewed ? '已评价' : '评价' }}
+        </n-button>
+        <n-button
             v-if="[1, 2].includes(data.shippingType as number) && data.status == 2"
             strong
             secondary
@@ -163,6 +196,11 @@ onBeforeUnmount(() => {
       </div>
     </template>
   </n-card>
+  <common-product-review-form
+      v-model:show="showReview"
+      :order="data"
+      @success="onReviewSuccess"
+  />
 </template>
 
 <style scoped lang="less">
@@ -278,7 +316,7 @@ onBeforeUnmount(() => {
 }
 
 .latest-activity-card__badge.success {
-  background: linear-gradient(to right, #F56C6C 0%, rgba(245, 108, 108, 0.55) 100%);
+  background: linear-gradient(to right, #409EFF 0%, rgba(64, 158, 255, 0.55) 100%);
 }
 
 .latest-activity-card__badge.error:before {

@@ -275,7 +275,7 @@ const stats = computed(() => ordersPage.value?.stats || null);
   height: 56px;
   margin: 0 auto 14px;
   border-radius: 16px;
-  background: rgba(245, 108, 108, 0.08);
+  background: rgba(64, 158, 255, 0.08);
   color: var(--bomaos-color-primary);
   display: flex;
   align-items: center;
@@ -327,7 +327,7 @@ const stats = computed(() => ordersPage.value?.stats || null);
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  background: linear-gradient(120deg, rgba(245, 108, 108, 0.08), rgba(245, 108, 108, 0.02));
+  background: linear-gradient(120deg, rgba(64, 158, 255, 0.08), rgba(64, 158, 255, 0.02));
   border-radius: 12px;
   padding: 16px 20px;
   margin-bottom: 16px;
@@ -418,7 +418,7 @@ const stats = computed(() => ordersPage.value?.stats || null);
 
   &:hover {
     border-color: var(--bomaos-color-primary);
-    background: rgba(245, 108, 108, 0.02);
+    background: rgba(64, 158, 255, 0.02);
   }
 
   &.done {
@@ -431,7 +431,7 @@ const stats = computed(() => ordersPage.value?.stats || null);
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: rgba(245, 108, 108, 0.08);
+  background: rgba(64, 158, 255, 0.08);
   color: var(--bomaos-color-primary);
   display: flex;
   align-items: center;

@@ -26,7 +26,7 @@ const form = reactive<ResellerSiteConfig>({
   siteName: '',
   logo: '',
   favicon: '',
-  themeColor: '#F56C6C',
+  themeColor: '#409EFF',
   announcementEnabled: 0,
   announcementTitle: '',
   announcementContent: '',
@@ -46,7 +46,7 @@ const fillForm = (data: ResellerSiteConfig) => {
     siteName: data.siteName || '',
     logo: data.logo || '',
     favicon: data.favicon || '',
-    themeColor: data.themeColor || '#F56C6C',
+    themeColor: data.themeColor || '#409EFF',
     announcementEnabled: data.announcementEnabled ?? 0,
     announcementTitle: data.announcementTitle || '',
     announcementContent: data.announcementContent || '',
@@ -184,7 +184,7 @@ const save = async () => {
               <n-color-picker v-model:value="form.themeColor" :show-alpha="false" />
               <n-input
                 v-model:value="form.themeColor"
-                placeholder="#F56C6C"
+                placeholder="#409EFF"
                 style="max-width: 130px"
                 :disabled="!active"
               />

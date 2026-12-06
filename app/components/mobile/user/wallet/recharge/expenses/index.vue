@@ -164,7 +164,7 @@ onMounted(() => {
 .bomaos-order-item .bomaos-order-detail .bomaos-order-title span {
   font-weight: bold;
   font-size: 15px;
-  color: #F56C6C;
+  color: #409EFF;
 }
 
 .bomaos-order-item .bomaos-order-detail .bomaos-order-bottom {

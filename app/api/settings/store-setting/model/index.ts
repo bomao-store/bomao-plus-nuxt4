@@ -53,6 +53,9 @@ export interface StoreSetting {
   // 前台商品列表样式：0列表，1宫格
   productListStyle?: number;
 
+  // 是否开启商品评价
+  enableProductReview?: number;
+
   // 是否开启弹窗通知
   isDialogMessage?: number;
 

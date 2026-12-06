@@ -373,12 +373,12 @@ html.van-theme-dark .text-body {
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(245, 108, 108, 0.65) 18%,
+    rgba(64, 158, 255, 0.65) 18%,
     #ff9a9a 50%,
-    rgba(245, 108, 108, 0.65) 82%,
+    rgba(64, 158, 255, 0.65) 82%,
     transparent 100%
   );
-  filter: drop-shadow(0 0 7px rgba(245, 108, 108, 0.45));
+  filter: drop-shadow(0 0 7px rgba(64, 158, 255, 0.45));
 
   /* 切换轮播时沿光带从上到下扫过一道高光 */
   &::after {
@@ -461,7 +461,7 @@ html.van-theme-dark .text-body {
     }
 
     &.n-carousel__dot--active {
-      background-color: var(--bomaos-color-primary, #F56C6C) !important;
+      background-color: var(--bomaos-color-primary, #409EFF) !important;
     }
   }
 }

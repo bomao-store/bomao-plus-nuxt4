@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type {Product} from "~/api/product/product/model";
 import {getProduct} from "~/api/product/product";
+import {getProductReviews} from "~/api/product/review";
 import type {ProductSku} from "~/api/product/sku/model";
 import {useProductSkuSelection} from "~/composables/useProductSkuSelection";
 import type {FormInst} from "naive-ui";
@@ -10,6 +11,7 @@ import {listPayConfigs} from "~/api/settings/pay-config";
 import type {PayConfig} from "~/api/settings/pay-config/model";
 import {formatAmount, getShippingTypeName, getShippingTypeTagType} from "~/utils/common-util";
 import {
+  CommentOutlined,
   CustomerServiceOutlined,
   InfoCircleOutlined,
   ReadOutlined,
@@ -25,7 +27,11 @@ const token = useCookie("token");
 const requestURL = useRequestURL();
 const route = useRoute();
 
-const setting = useSettingStore().setting || ({} as StoreSetting);
+const settingStore = useSettingStore();
+const setting = settingStore.setting || ({} as StoreSetting);
+const productReviewEnabled = computed(
+    () => Number(settingStore.setting?.enableProductReview ?? 1) === 1
+);
 const { $isMobile, $isDesktop, $isTablet } = useNuxtApp();
 const memberStore = useMemberStore();
 if (token.value) {
@@ -197,6 +203,24 @@ if (product.value.productId) {
     }, 500)
   }
 }
+
+/**
+ * 评论首页数据由父组件 SSR 获取，评论组件只负责后续加载更多。
+ */
+const {data: productReviewSummary} = await useAsyncData(
+    `product_reviews_${product.value.productId ?? 0}`,
+    () => {
+      if (!product.value.productId || !productReviewEnabled.value) {
+        return Promise.resolve(null);
+      }
+      return getProductReviews({
+        productId: product.value.productId,
+        page: 1,
+        limit: 5
+      });
+    },
+    {default: () => null}
+);
 
 /**
  * 获取支付渠道列表
@@ -848,7 +872,6 @@ useProductSeo({product, sku: category, httpStatus});
           </div>
         </template>
       </n-card>
-      <common-product-specs :product="product" :category="category" style="margin-top: 15px" />
       <n-card
           class="mobile-detail-card"
           :bordered="false"
@@ -876,6 +899,34 @@ useProductSeo({product, sku: category, httpStatus});
           <span>下单前请仔细阅读商品说明，购买即视为认可商品描述。</span>
         </div>
         <common-view-md :content="product.details as string" demote-h1 />
+      </n-card>
+      <n-card
+          v-if="productReviewEnabled"
+          class="mobile-detail-card"
+          :bordered="false"
+          :segmented="{
+                  content: true,
+                  footer: 'soft'
+                }"
+          style="height: 100%; margin-top: 15px"
+          :header-style="{padding: '0px', fontSize: 'inherit'}"
+          :content-style="{padding: '20px'}"
+      >
+        <template #header>
+          <div class="m-section-head">
+            <div class="m-section-head__title">
+              <span class="m-section-head__icon">
+                <comment-outlined />
+              </span>
+              <h2 class="section-title">用户评论</h2>
+            </div>
+          </div>
+        </template>
+        <common-product-reviews
+            :product-id="product.productId"
+            :initial-summary="productReviewSummary"
+            compact
+        />
       </n-card>
       <mobile-product-submit-dialog
           v-model:visible="showSubmitDialog"
@@ -1274,7 +1325,7 @@ html.van-theme-dark .nav-item {
   }
 
   &.active {
-    background-color: rgba(245, 108, 108, 0.18);
+    background-color: rgba(64, 158, 255, 0.18);
     background-color: color-mix(in srgb, var(--bomaos-color-primary) 18%, transparent);
     color: #f7b1b1;
     color: color-mix(in srgb, var(--bomaos-color-primary) 60%, #ffffff);

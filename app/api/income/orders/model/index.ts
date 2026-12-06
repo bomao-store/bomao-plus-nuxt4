@@ -167,6 +167,12 @@ export interface OrdersDto {
 
   // 创建时间
   createTime?: string;
+
+  // 是否已评价
+  reviewed?: boolean;
+
+  // 评价ID
+  reviewId?: number;
 }
 
 export interface CreateOrdersParam {

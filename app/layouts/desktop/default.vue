@@ -10,7 +10,7 @@ import {useResellerSiteStore} from "~/store/useResellerSiteStore";
 const crispStore = useCrispStore();
 const resellerSiteStore = useResellerSiteStore();
 const { isDark, toggleTheme } = useThemeToggle();
-const primaryColor = computed(() => resellerSiteStore.themeColor || '#F56C6C');
+const primaryColor = computed(() => resellerSiteStore.themeColor || '#409EFF');
 const naiveTheme = computed(() => (isDark.value ? darkTheme : lightTheme));
 
 const themeConfig = computed(() => ({
@@ -48,9 +48,9 @@ const themeOverrides = computed(() => {
     return {
       common: {
         primaryColor: primary,
-        primaryColorHover: '#F78989',
-        primaryColorPressed: '#D94F4F',
-        primaryColorSuppl: '#F78989',
+        primaryColorHover: '#66B1FF',
+        primaryColorPressed: '#3A8EE6',
+        primaryColorSuppl: '#66B1FF',
         bodyColor: '#1e1f22',
         cardColor: '#2b2b2b',
         modalColor: '#3c3f41',

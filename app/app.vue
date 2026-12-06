@@ -32,7 +32,7 @@ const retrying = ref(false);
 const primaryColor = computed(() => {
   const color = resellerStore.themeColor;
   // themeColor 会写入内联 <style>，只接受 #RRGGBB，避免 CSS 注入
-  return /^#[0-9a-fA-F]{6}$/.test(color) ? color : '#F56C6C';
+  return /^#[0-9a-fA-F]{6}$/.test(color) ? color : '#409EFF';
 });
 
 const retryLoadSetting = async () => {
