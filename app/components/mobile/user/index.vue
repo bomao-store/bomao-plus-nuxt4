@@ -2,6 +2,7 @@
 import {formatAmount} from "~/utils/common-util";
 import {useMemberStore} from "~/store/useMemberStore";
 import {useFeatureSettings} from "~/composables/useFeatureSettings";
+import {useMemberMessages} from "~/composables/useMemberMessages";
 
 const memberStore = useMemberStore();
 memberStore.fetchMemberInfo();
@@ -9,6 +10,7 @@ memberStore.fetchMemberInfo();
 const route = useRoute();
 const { info } = storeToRefs(useMemberStore());
 const { features } = useFeatureSettings();
+const { unreadCount, refreshUnreadCount } = useMemberMessages();
 
 const tabsRef = ref<HTMLElement | null>(null);
 
@@ -24,6 +26,10 @@ const scrollActiveTabIntoView = async () => {
 // 商店设置关闭的功能不展示对应入口。
 const tabs = computed(() => [
   { title: '我的订单', to: '/user/orders' },
+  {
+    title: unreadCount.value > 0 ? `我的消息(${unreadCount.value})` : '我的消息',
+    to: '/user/messages'
+  },
   { title: '我的钱包', to: '/user/wallet' },
   ...(features.value.member ? [{ title: '我的会员', to: '/user/join-agent' }] : []),
   ...(features.value.inviteRebate ? [{ title: '邀请返利', to: '/user/spread' }] : []),
@@ -42,6 +48,9 @@ watch(active, () => {
 
 onMounted(() => {
   scrollActiveTabIntoView();
+  if (useCookie('token').value) {
+    refreshUnreadCount();
+  }
 });
 </script>
 

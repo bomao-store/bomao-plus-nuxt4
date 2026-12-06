@@ -3,12 +3,14 @@ import {useMemberStore} from "~/store/useMemberStore";
 import type {StoreSetting} from "~/api/settings/store-setting/model";
 import {useSettingStore} from "~/store/useSettingStore";
 import {useResellerSiteStore} from "~/store/useResellerSiteStore";
+import {useMemberMessages} from "~/composables/useMemberMessages";
 
 const token = useCookie("token");
 const resellerSiteStore = useResellerSiteStore();
 const isExternalLink = (url: string) => /^https?:\/\//i.test(url);
 const setting = useSettingStore().setting as StoreSetting;
 const { info } = storeToRefs(useMemberStore())
+const { unreadCount } = useMemberMessages();
 
 const isScrolled = ref(false)
 
@@ -77,20 +79,42 @@ onBeforeUnmount(() => {
           <div class="login-button-line"></div>
           <nuxt-link :to="{ path: '/login', query: { mode: 'register' } }">注册</nuxt-link>
         </div>
-        <nuxt-link v-else to="/user/orders" style="display: flex; align-items: center;">
-          <button class="login-button" style="padding-right: 4.8px">
-            <div class="login-button-inner">
-              个人中心
-            </div>
-            <div class="login-button-line"></div>
-            <n-avatar
-                round
-                :size="23"
-                object-fit="cover"
-                :src="info?.avatar ? info?.avatar : '/assets/images/avatar.svg'"
-            />
-          </button>
-        </nuxt-link>
+        <template v-else>
+          <nuxt-link
+              to="/user/messages"
+              class="header-message"
+              aria-label="消息中心"
+              title="消息中心"
+          >
+            <n-badge
+                :value="unreadCount"
+                :max="99"
+                :show="unreadCount > 0"
+                :offset="[-2, 3]"
+            >
+              <button class="header-message-button" type="button">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6 9.5C6 6.46243 8.46243 4 11.5 4C14.5376 4 17 6.46243 17 9.5V13.2L19 16.5H4L6 13.2V9.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="M10 19C10.5 20.1 11 20.5 12 20.5C13 20.5 13.5 20.1 14 19" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </n-badge>
+          </nuxt-link>
+          <nuxt-link to="/user/orders" style="display: flex; align-items: center;">
+            <button class="login-button" style="padding-right: 4.8px">
+              <div class="login-button-inner">
+                个人中心
+              </div>
+              <div class="login-button-line"></div>
+              <n-avatar
+                  round
+                  :size="23"
+                  object-fit="cover"
+                  :src="info?.avatar ? info?.avatar : '/assets/images/avatar.svg'"
+              />
+            </button>
+          </nuxt-link>
+        </template>
       </div>
     </div>
   </header>
@@ -180,6 +204,32 @@ onBeforeUnmount(() => {
     background-color: var(--bomaos-color-primary);
     height: 12px;
     width: 1px;
+  }
+}
+
+.header-message {
+  display: flex;
+  align-items: center;
+  margin-right: 20px;
+}
+
+.header-message-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  color: var(--bomaos-color-primary-text);
+  cursor: pointer;
+  background: var(--bomaos-color-2);
+  border: 1px solid var(--bomaos-color-primary-border);
+  border-radius: 50%;
+  transition: color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    color: var(--bomaos-color-primary);
+    border-color: var(--bomaos-color-primary);
   }
 }
 

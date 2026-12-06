@@ -2,6 +2,7 @@
 import {useMemberStore} from "~/store/useMemberStore";
 import {useDialog} from 'naive-ui'
 import {useFeatureSettings} from "~/composables/useFeatureSettings";
+import {useMemberMessages} from "~/composables/useMemberMessages";
 
 const memberStore = useMemberStore();
 memberStore.fetchMemberInfo();
@@ -9,6 +10,12 @@ const { features } = useFeatureSettings();
 
 const { info } = storeToRefs(useMemberStore());
 const dialog = useDialog();
+const { unreadCount, refreshUnreadCount } = useMemberMessages();
+onMounted(() => {
+  if (useCookie('token').value) {
+    refreshUnreadCount();
+  }
+});
 
 /**
  * 退出登录
@@ -83,6 +90,30 @@ const onLogout = () => {
                   </n-ellipsis>
                 </div>
                 <div>
+                  <van-icon name="arrow" />
+                </div>
+              </div>
+            </nuxt-link>
+            <nuxt-link class="nav-item" to="/user/messages" active-class="active">
+              <div class="cover">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6 9.5C6 6.46243 8.46243 4 11.5 4C14.5376 4 17 6.46243 17 9.5V13.2L19 16.5H4L6 13.2V9.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M10 19C10.5 20.1 11 20.5 12 20.5C13 20.5 13.5 20.1 14 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="nav-cell__title">
+                <div :style="{ fontSize: '16px', fontWeight: '500', display: 'flex', alignItems: 'center'}">
+                  <n-ellipsis :line-clamp="1" :tooltip="false">
+                    我的消息
+                  </n-ellipsis>
+                </div>
+                <div style="display: flex; align-items: center; gap: 6px">
+                  <n-badge
+                      v-if="unreadCount > 0"
+                      :value="unreadCount"
+                      :max="99"
+                      type="error"
+                  />
                   <van-icon name="arrow" />
                 </div>
               </div>
