@@ -4,7 +4,7 @@ import { useSettingStore } from '~/store/useSettingStore';
 
 definePageMeta({ layout: 'auth' });
 
-type AuthMode = 'login' | 'register' | 'forgot';
+type AuthMode = 'login' | 'register' | 'forgot' | 'activate';
 
 const route = useRoute();
 const { $isMobile } = useNuxtApp();
@@ -15,8 +15,15 @@ const brandIcon = computed(
   () => setting.value?.websiteIcon || setting.value?.favicon || '/favicon.svg'
 );
 
+const activationEnabled = computed(
+  () => Number(setting.value?.enableLegacyAccountActivation ?? 0) === 1
+);
+
 const mode = computed<AuthMode>(() => {
   const value = String(route.query.mode ?? '');
+  if (value === 'activate') {
+    return activationEnabled.value ? 'activate' : 'login';
+  }
   return value === 'register' || value === 'forgot' ? value : 'login';
 });
 
@@ -50,6 +57,11 @@ const heading = computed(() => {
       return {
         title: '找回密码',
         desc: '通过邮箱验证码重置你的登录密码'
+      };
+    case 'activate':
+      return {
+        title: '激活账号',
+        desc: '老用户首次设置密码，设置完成后即可登录'
       };
     default:
       return {
@@ -117,9 +129,13 @@ const mobileTitle = computed(() => {
           <desktop-register v-if="!isMobile" embedded />
           <mobile-register v-else />
         </template>
-        <template v-else>
+        <template v-else-if="mode === 'forgot'">
           <desktop-forgot-password v-if="!isMobile" embedded />
           <mobile-forgot-password v-else />
+        </template>
+        <template v-else>
+          <desktop-forgot-password v-if="!isMobile" embedded activation />
+          <mobile-forgot-password v-else activation />
         </template>
       </div>
     </div>

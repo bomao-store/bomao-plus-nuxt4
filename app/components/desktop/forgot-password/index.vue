@@ -2,17 +2,21 @@
 import {ref, computed} from 'vue';
 import {messageLoading} from "~/utils/message-loading";
 import type {ResetPasswordParam} from "~/api/member/member/model";
-import {resetPassword, sendEmailCode} from "~/api/member/member";
+import {login, resetPassword, sendEmailCode} from "~/api/member/member";
 import type {FormInst, FormItemRule, FormRules} from "naive-ui";
 import type {StoreSetting} from "~/api/settings/store-setting/model";
 import {useSettingStore} from "~/store/useSettingStore";
+import {useMemberStore} from "~/store/useMemberStore";
+import {goHomeRoute} from "~/utils/page-util";
 import {isValidEmail, safeFromQuery, validateMemberPassword} from "~/utils/member-auth";
 
 const setting = useSettingStore().setting as StoreSetting;
-
-defineProps<{ embedded?: boolean }>();
+const props = defineProps<{ embedded?: boolean; activation?: boolean }>();
+const memberStore = useMemberStore();
 
 const { currentRoute } = useRouter();
+const title = computed(() => (props.activation ? '激活账号' : '找回密码'));
+const submitText = computed(() => (props.activation ? '激活并登录' : '重置密码'));
 
 //
 const formRef = ref<FormInst | null>(null)
@@ -108,7 +112,10 @@ const sendCode = () => {
   }
   codeLoading.value = true;
   const hide = messageLoading('验证码发送中...', 0);
-  sendEmailCode({sendType: 'resetPassword', email: form.email}).then(() => {
+  sendEmailCode({
+    sendType: props.activation ? 'activate' : 'resetPassword',
+    email: form.email
+  }).then(() => {
     hide();
     message.success('验证码发送成功，请注意查收!')
     countdownTime.value = 60;
@@ -153,13 +160,25 @@ const submit = () => {
         password: form.password
       });
       hide();
-      message.success(msg || '密码重置成功，请使用新密码登录');
       loading.value = false;
+      if (props.activation) {
+        try {
+          await login({email: form.email, password: form.password});
+          await memberStore.fetchMemberInfo();
+          message.success('账号激活成功');
+          goHomeRoute(safeFromQuery(currentRoute.value));
+        } catch {
+          message.success('密码设置成功，请使用新密码登录');
+          await navigateTo({ path: '/login', query: linkQuery.value });
+        }
+        return;
+      }
+      message.success(msg || '密码重置成功，请使用新密码登录');
       await navigateTo({ path: '/login', query: linkQuery.value });
     } catch (e: any) {
       hide();
       loading.value = false;
-      message.error(e?.message || '密码重置失败');
+      message.error(e?.message || (props.activation ? '账号激活失败' : '密码重置失败'));
     }
   });
 };
@@ -178,7 +197,7 @@ const linkQuery = computed(() => {
 });
 
 useHead({
-  title: '找回密码 - ' + setting.websiteName,
+  title: title.value + ' - ' + setting.websiteName,
   meta: [
     { name: 'Keywords', content: setting.keywords },
     { name: 'description', content: setting.description },
@@ -209,7 +228,7 @@ useHead({
               <span style="color: var(--bomaos-white); font-size: 25px; margin-left: 15px">{{ setting.websiteName }}</span>
             </div>
             <span class="sc-himrzO gkijTG"></span>
-            <span class="Text-jBunZU bMArXd lr-modal__logo__text" font-size="s5" color="inverse">找回密码</span>
+            <span class="Text-jBunZU bMArXd lr-modal__logo__text" font-size="s5" color="inverse">{{ title }}</span>
           </div>
         </van-image>
         <div class="bomaos-login-group">
@@ -218,7 +237,7 @@ useHead({
               <span>{{ setting.websiteName }}</span>
             </div>
           </div>
-          <n-divider style="margin-top: 20px;">找回密码</n-divider>
+          <n-divider style="margin-top: 20px;">{{ title }}</n-divider>
           <div class="loginForm">
             <n-form
                 style="width: 100%;"
@@ -270,7 +289,7 @@ useHead({
                     v-if="!mailReady"
                     style="color: var(--bomaos-color-warning, #e6a23c); font-size: 12px; margin-top: 4px;"
                 >
-                  邮件服务未开启，暂时无法找回密码，请联系客服
+                  邮件服务未开启，暂时无法{{ activation ? '激活账号' : '找回密码' }}，请联系客服
                 </div>
               </n-form-item>
               <n-form-item label="新密码" path="password">
@@ -314,7 +333,7 @@ useHead({
                   :loading="loading"
                   @click="submit"
               >
-                重置密码
+                {{ submitText }}
               </n-button>
               <div class="login-links" style="justify-content: center;">
                 <nuxt-link :to="{ path: '/login', query: linkQuery }">返回登录</nuxt-link>

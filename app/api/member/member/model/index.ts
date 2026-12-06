@@ -136,8 +136,8 @@ export interface LoginResult {
  * 邮箱验证码参数
  */
 export interface EmailParam {
-  // register: 注册验证码; resetPassword: 找回密码验证码
-  sendType?: 'register' | 'resetPassword';
+  // register: 注册验证码; resetPassword: 找回密码验证码; activate: 老用户激活验证码
+  sendType?: 'register' | 'resetPassword' | 'activate';
   // 邮箱
   email?: string;
 }

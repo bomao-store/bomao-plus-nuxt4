@@ -128,6 +128,9 @@ export interface StoreSetting {
   // 注册是否必须邮箱验证
   enableRegisterEmailVerify?: number;
 
+  // 是否开启老用户首次设置密码入口
+  enableLegacyAccountActivation?: number;
+
   // 充值注意事项
   rechargeNotice?: string;
 

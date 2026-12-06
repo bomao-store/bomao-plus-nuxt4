@@ -80,7 +80,7 @@ if (!setting) {
 
 /* 深色主题下公告条保持浅色文字，避免灰阶变量反转后对比度不足 */
 html.van-theme-dark .taotu-placard {
-  background-color: var(--bomaos-background-3);
+  background-color: var(--bomaos-background-2);
 
   .container .taotu-header {
     .content {

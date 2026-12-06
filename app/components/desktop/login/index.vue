@@ -10,7 +10,11 @@ import type {StoreSetting} from "~/api/settings/store-setting/model";
 import {useSettingStore} from "~/store/useSettingStore";
 import {isValidEmail, safeFromQuery} from "~/utils/member-auth";
 
-const setting = useSettingStore().setting as StoreSetting;
+const settingStore = useSettingStore();
+const setting = settingStore.setting as StoreSetting;
+const activationEnabled = computed(
+    () => Number(settingStore.setting?.enableLegacyAccountActivation ?? 0) === 1
+);
 
 defineProps<{ embedded?: boolean }>();
 
@@ -97,6 +101,14 @@ const submit = () => {
     } catch (e: any) {
       hide();
       loading.value = false;
+      if (activationEnabled.value && e?.code === 40901) {
+        message.info('该账号尚未设置密码，正在前往设置密码');
+        await navigateTo({
+          path: '/login',
+          query: {...linkQuery.value, mode: 'activate'}
+        });
+        return;
+      }
       message.error(e?.message || '登录失败');
     }
   });
@@ -217,6 +229,11 @@ useHead({
               <div class="login-links">
                 <nuxt-link :to="{ path: '/login', query: { ...linkQuery, mode: 'forgot' } }">忘记密码？</nuxt-link>
                 <nuxt-link :to="{ path: '/login', query: { ...linkQuery, mode: 'register' } }">注册账号</nuxt-link>
+              </div>
+              <div v-if="activationEnabled" class="legacy-activation">
+                <nuxt-link :to="{ path: '/login', query: { ...linkQuery, mode: 'activate' } }">
+                  老用户首次登录？点此设置密码
+                </nuxt-link>
               </div>
             </n-form>
           </div>
@@ -380,6 +397,16 @@ useHead({
   display: flex;
   justify-content: space-between;
   margin-top: 12px;
+  font-size: 13px;
+
+  a {
+    color: var(--bomaos-color-primary, #1677ff);
+  }
+}
+
+.legacy-activation {
+  margin-top: 14px;
+  text-align: center;
   font-size: 13px;
 
   a {

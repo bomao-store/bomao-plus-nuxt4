@@ -34,7 +34,8 @@ const tabs = computed(() => [
   ...(features.value.member ? [{ title: '我的会员', to: '/user/join-agent' }] : []),
   ...(features.value.inviteRebate ? [{ title: '邀请返利', to: '/user/spread' }] : []),
   ...(features.value.reseller ? [{ title: '分销中心', to: '/user/reseller' }] : []),
-  ...(features.value.apiIntegration ? [{ title: 'API对接', to: '/user/api' }] : [])
+  ...(features.value.apiIntegration ? [{ title: 'API对接', to: '/user/api' }] : []),
+  { title: '个人资料', to: '/user/profile' }
 ]);
 
 const active = computed(() => {

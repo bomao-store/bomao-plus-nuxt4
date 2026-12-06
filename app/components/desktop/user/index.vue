@@ -49,10 +49,11 @@ const onLogout = () => {
                 }"
               :content-style="{padding: 0}"
           >
-            <div class="btn-img" style="margin-top: 30px">
-              <n-badge :show="features.member" :value="info?.isAgent == 1 ? 'VIP会员' : '基础会员'" :type="info?.isAgent == 1 ? 'warning' : 'info'" :offset="[-50, 92]">
+            <div class="user-profile">
+              <div class="btn-img">
                 <span v-if="features.member && info?.isAgent == 1" class="bomaos-vip-icon"></span>
-                <div class="van-circle" style="width: 100px; height: 100px; background-color: var(--bomaos-background-color); border-radius: 50%;">
+                <div class="van-circle"
+                     style="width: 64px; height: 64px; background-color: var(--bomaos-background-color); border-radius: 50%;">
                   <svg viewBox="0 0 1020 1020">
                     <defs>
                       <linearGradient id="van-circle-1" x1="100%" y1="0%" x2="0%" y2="0%">
@@ -66,19 +67,29 @@ const onLogout = () => {
                   <div class="btn-img-border">
                     <n-avatar
                         round
-                        :size="88"
+                        :size="52"
                         object-fit="cover"
                         :src="info?.avatar ?? '/assets/images/avatar.svg'"
                     />
                   </div>
                 </div>
-              </n-badge>
+              </div>
+              <div class="user-profile-info">
+                <div class="user-profile-name">
+                  <span class="user-profile-name__text">{{ info?.nickName }}</span>
+                  <n-tag
+                      v-if="features.member"
+                      size="small"
+                      :type="info?.isAgent == 1 ? 'warning' : 'info'"
+                      :bordered="false"
+                  >
+                    {{ info?.isAgent == 1 ? 'VIP会员' : '基础会员' }}
+                  </n-tag>
+                </div>
+                <p class="user-profile-email">{{ info?.email }}</p>
+              </div>
             </div>
-            <div style="margin-top: 20px; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-direction: column;">
-              <p style="font-weight: bold">{{ info?.nickName }}</p>
-              <p style="color: var(--bomaos-text-color)">{{ info?.email }}</p>
-            </div>
-            <n-divider style="margin-bottom: 0"/>
+            <n-divider style="margin: 0"/>
             <nuxt-link class="nav-item" to="/user/orders" active-class="active">
               <div class="cover">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="bcqdraft"><path id="fill1" d="M12 17C13.8638 17 15.4299 15.7252 15.874 14H22V21H2V14H8.12602C8.57006 15.7252 10.1362 17 12 17Z" fill="transparent" mask="url(#t-icon-draft-overlap-fill1)"/><path id="fill2" d="M12 17C13.8638 17 15.4299 15.7252 15.874 14L20 14V3H4V14L8.12602 14C8.57006 15.7252 10.1362 17 12 17Z" fill="transparent" mask="url(#t-icon-draft-overlap-fill2)"/><path id="stroke1" d="M4 14V3H20V14M15.874 14C15.4299 15.7252 13.8638 17 12 17C10.1362 17 8.57006 15.7252 8.12602 14H2V21H22V14H15.874Z" stroke-linecap="square" stroke-width="2" stroke="currentColor"/><path id="stroke2" d="M8 7H16M8 11H12" stroke-linecap="square" stroke-width="2" stroke="currentColor"/></g></svg>
@@ -199,6 +210,24 @@ const onLogout = () => {
                 </div>
               </div>
             </nuxt-link>
+            <nuxt-link class="nav-item" to="/user/profile" active-class="active">
+              <div class="cover">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 12C14.4853 12 16.5 9.98528 16.5 7.5C16.5 5.01472 14.4853 3 12 3C9.51472 3 7.5 5.01472 7.5 7.5C7.5 9.98528 9.51472 12 12 12Z" stroke="currentColor" stroke-width="2"/>
+                  <path d="M4 21V19C4 16.2386 6.23858 14 9 14H15C17.7614 14 20 16.2386 20 19V21" stroke="currentColor" stroke-width="2" stroke-linecap="square"/>
+                </svg>
+              </div>
+              <div class="nav-cell__title">
+                <div :style="{ fontSize: '16px', fontWeight: '500', display: 'flex', alignItems: 'center'}">
+                  <n-ellipsis :line-clamp="1" :tooltip="false">
+                    个人资料
+                  </n-ellipsis>
+                </div>
+                <div>
+                  <van-icon name="arrow" />
+                </div>
+              </div>
+            </nuxt-link>
             <template #action>
               <div style="width: auto;">
                 <n-button strong secondary type="error" block size="large" @click="onLogout">
@@ -288,17 +317,61 @@ html.van-theme-dark .nav-item {
   }
 }
 
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 20px 18px;
+}
+
+.user-profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.user-profile-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 600;
+
+  &__text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .n-tag {
+    flex: none;
+  }
+}
+
+.user-profile-email {
+  margin: 0;
+  overflow: hidden;
+  color: var(--bomaos-text-color);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .btn-img {
   position: relative;
-  height: auto;
   display: flex;
+  flex: none;
+  align-items: center;
   justify-content: center;
 
   .bomaos-vip-icon {
-    width: 50px;
-    height: 50px;
-    right: -16px;
-    top: -16px;
+    width: 32px;
+    height: 32px;
+    right: -6px;
+    top: -8px;
     position: absolute;
     background: url(/assets/images/vip.svg) no-repeat;
     background-size: contain;
@@ -357,10 +430,10 @@ svg:not(:root) {
 
 .van-circle {
   display: inline-block;
-  height: 100px;
+  height: 64px;
   position: relative;
   text-align: center;
-  width: 100px;
+  width: 64px;
   svg {
     height: 100%;
     left: 0;

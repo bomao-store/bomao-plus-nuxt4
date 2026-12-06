@@ -215,9 +215,10 @@ onBeforeUnmount(() => {
                 round
                 :size="compact ? 34 : 38"
                 :src="review.memberAvatar || undefined"
+                fallback-src="/assets/images/avatar.svg"
                 class="pr-item__avatar"
             >
-              {{ memberInitial(review) }}
+              <template v-if="!review.memberAvatar">{{ memberInitial(review) }}</template>
             </n-avatar>
             <div class="pr-item__body">
               <header class="pr-item__head">

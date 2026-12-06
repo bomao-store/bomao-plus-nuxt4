@@ -11,6 +11,7 @@ import type {
   ResetPasswordParam
 } from './model';
 import type {PageResult} from "~/api";
+import type {FileRecord} from "~/api/file/model";
 
 /**
  * 保存登录 token
@@ -43,7 +44,9 @@ export async function login(data: LoginParam) {
     storeAuthToken(res.data);
     return res.message;
   }
-  return Promise.reject(new Error(res.message));
+  const error = new Error(res.message) as Error & { code?: number };
+  error.code = res.code;
+  return Promise.reject(error);
 }
 
 /**
@@ -104,4 +107,41 @@ export async function updateMemberInfo(data?: Member) {
     return res.message;
   }
   return Promise.reject(new Error(res.message));
+}
+
+/**
+ * 已登录会员修改密码
+ */
+export async function changeMemberPassword(data: {
+  oldPassword: string;
+  password: string;
+}) {
+  const res = await request.post<unknown>(
+    '/member/member/changePassword',
+    {...data},
+    { server: false }
+  );
+  if (res.code === 0) {
+    return res.message;
+  }
+  return Promise.reject(new Error(res.message));
+}
+
+/**
+ * 上传会员头像，返回可直接保存到 avatar 字段的地址
+ */
+export async function uploadMemberAvatar(file: File | Blob) {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('type', 'image');
+  const res = await request.post<FileRecord>('/member/member/avatar', formData, {
+    server: false
+  });
+  if (res.code === 0 && res.data) {
+    const url = res.data.url || res.data.location || res.data.downloadUrl || '';
+    if (url) {
+      return url;
+    }
+  }
+  return Promise.reject(new Error(res.message || '头像上传失败'));
 }

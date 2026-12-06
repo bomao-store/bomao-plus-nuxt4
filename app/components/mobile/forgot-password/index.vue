@@ -1,15 +1,21 @@
 <script setup lang="ts">
 import {ref, computed} from 'vue';
 import type {ResetPasswordParam} from "~/api/member/member/model";
-import {resetPassword, sendEmailCode} from "~/api/member/member";
+import {login, resetPassword, sendEmailCode} from "~/api/member/member";
 import type {FormInst, FormItemRule, FormRules} from "naive-ui";
 import type {StoreSetting} from "~/api/settings/store-setting/model";
 import {useSettingStore} from "~/store/useSettingStore";
+import {useMemberStore} from "~/store/useMemberStore";
+import {goHomeRoute} from "~/utils/page-util";
 import {isValidEmail, safeFromQuery, validateMemberPassword} from "~/utils/member-auth";
 
 const setting = useSettingStore().setting as StoreSetting;
+const props = defineProps<{ activation?: boolean }>();
+const memberStore = useMemberStore();
 
 const { currentRoute } = useRouter();
+const title = computed(() => (props.activation ? '激活账号' : '找回密码'));
+const submitText = computed(() => (props.activation ? '激活并登录' : '重置密码'));
 
 //
 const formRef = ref<FormInst | null>(null)
@@ -84,7 +90,10 @@ const sendCode = () => {
     forbidClick: true,
     message: '验证码发送中...',
   });
-  sendEmailCode({sendType: 'resetPassword', email: form.email}).then(() => {
+  sendEmailCode({
+    sendType: props.activation ? 'activate' : 'resetPassword',
+    email: form.email
+  }).then(() => {
     closeToast();
     showNotify({ type: 'success', message: '验证码发送成功，请注意查收!' });
     countdownTime.value = 60;
@@ -133,13 +142,28 @@ const submit = () => {
         password: form.password
       });
       closeToast();
-      showNotify({ type: 'success', message: msg || '密码重置成功，请使用新密码登录' });
       loading.value = false;
+      if (props.activation) {
+        try {
+          await login({email: form.email, password: form.password});
+          await memberStore.fetchMemberInfo();
+          showNotify({ type: 'success', message: '账号激活成功' });
+          goHomeRoute(safeFromQuery(currentRoute.value));
+        } catch {
+          showNotify({ type: 'success', message: '密码设置成功，请使用新密码登录' });
+          await navigateTo({ path: '/login', query: linkQuery.value });
+        }
+        return;
+      }
+      showNotify({ type: 'success', message: msg || '密码重置成功，请使用新密码登录' });
       await navigateTo({ path: '/login', query: linkQuery.value });
     } catch (e: any) {
       closeToast();
       loading.value = false;
-      showNotify({ type: 'warning', message: e?.message || '密码重置失败' });
+      showNotify({
+        type: 'warning',
+        message: e?.message || (props.activation ? '账号激活失败' : '密码重置失败')
+      });
     }
   });
 };
@@ -158,7 +182,7 @@ const linkQuery = computed(() => {
 });
 
 useHead({
-  title: '找回密码 - ' + setting.websiteName,
+  title: title.value + ' - ' + setting.websiteName,
   meta: [
     { name: 'Keywords', content: setting.keywords },
     { name: 'description', content: setting.description },
@@ -173,7 +197,7 @@ useHead({
         <span>{{ setting.websiteName }}</span>
       </div>
     </div>
-    <n-divider style="margin-top: 20px;">找回密码</n-divider>
+    <n-divider style="margin-top: 20px;">{{ title }}</n-divider>
     <div class="loginForm">
       <n-form
           ref="formRef"
@@ -224,7 +248,7 @@ useHead({
               v-if="!mailReady"
               style="color: var(--bomaos-color-warning, #e6a23c); font-size: 12px; margin-top: 4px;"
           >
-            邮件服务未开启，暂时无法找回密码，请联系客服
+            邮件服务未开启，暂时无法{{ activation ? '激活账号' : '找回密码' }}，请联系客服
           </div>
         </n-form-item>
         <n-form-item label="新密码" path="password">
@@ -266,7 +290,7 @@ useHead({
             :loading="loading"
             @click="submit"
         >
-          重置密码
+          {{ submitText }}
         </n-button>
         <div class="login-links" style="justify-content: center;">
           <nuxt-link :to="{ path: '/login', query: linkQuery }">返回登录</nuxt-link>
