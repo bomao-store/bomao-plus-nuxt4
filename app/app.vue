@@ -4,6 +4,7 @@ import {useSettingStore} from "~/store/useSettingStore";
 import {useResellerSiteStore} from "~/store/useResellerSiteStore";
 import {useDarkModeStore} from "~/store/useDarkModeStore";
 import type {StoreSetting} from "~/api/settings/store-setting/model";
+import {getLicensePublicStatus, type PublicLicenseStatus} from "~/api/license";
 import {buildCanonicalUrl} from "#shared/utils/seo";
 
 const settingStore = useSettingStore();
@@ -11,6 +12,18 @@ const resellerStore = useResellerSiteStore();
 const darkModeStore = useDarkModeStore();
 
 await settingStore.fetchSettingInfo();
+
+// 授权端未激活时前台显示全局水印；主控端没有该接口时忽略错误。
+const licenseStatus = ref<PublicLicenseStatus>({ licensed: true });
+try {
+  const publicLicense = await getLicensePublicStatus();
+  if (publicLicense) {
+    licenseStatus.value = publicLicense;
+  }
+} catch {
+  licenseStatus.value = { licensed: true };
+}
+
 const resellerEnabled = computed(
   () => Number(settingStore.setting?.enableReseller ?? 1) !== 0
 );
@@ -179,9 +192,15 @@ if (process.client) {
       </n-button>
     </div>
   </div>
-  <NuxtLayout v-else :name="layoutName">
-    <nuxt-page />
-  </NuxtLayout>
+  <template v-else>
+    <NuxtLayout :name="layoutName">
+      <nuxt-page />
+    </NuxtLayout>
+    <LicenseWatermark
+      v-if="!licenseStatus.licensed"
+      :text="licenseStatus.watermark || '未授权 · 仅供预览'"
+    />
+  </template>
 </template>
 
 <style scoped lang="less">
