@@ -359,7 +359,7 @@ const remove = (item: MemberMessage) => {
 <style scoped lang="less">
 .mobile-message {
   margin: 15px;
-  background: var(--bomaos-white);
+  background: var(--bomaos-background-color);
   border-radius: 8px;
   overflow: hidden;
 
@@ -387,7 +387,7 @@ const remove = (item: MemberMessage) => {
     }
 
     &.is-unread {
-      background: var(--bomaos-background-color);
+      background: var(--bomaos-surface-soft);
     }
 
     /* 不同消息类型使用不同图标底色，方便快速区分 */
@@ -474,7 +474,7 @@ const remove = (item: MemberMessage) => {
     height: 8px;
     background: var(--bomaos-color-primary);
     border-radius: 50%;
-    box-shadow: 0 0 0 2px var(--bomaos-background-color);
+    box-shadow: 0 0 0 2px var(--bomaos-surface-soft);
   }
 
   &__title {
@@ -493,7 +493,7 @@ const remove = (item: MemberMessage) => {
     padding: 1px 6px;
     font-size: 11px;
     color: var(--bomaos-color-primary);
-    background: var(--bomaos-background-color);
+    background: var(--bomaos-color-2);
     border-radius: 4px;
   }
 
@@ -567,7 +567,7 @@ const remove = (item: MemberMessage) => {
       padding: 8px 22px;
       color: var(--bomaos-color-primary);
       font-size: 13px;
-      background: var(--bomaos-background-color);
+      background: var(--bomaos-surface-soft);
       border: none;
       border-radius: 20px;
     }
