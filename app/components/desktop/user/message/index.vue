@@ -3,6 +3,7 @@ import dayjs from "dayjs";
 import {useDialog, useMessage} from "naive-ui";
 import {
   ApiOutlined,
+  AppstoreOutlined,
   BellOutlined,
   CrownOutlined,
   GiftOutlined,
@@ -91,6 +92,8 @@ const typeLabel = (type?: string) => {
       return '安全通知';
     case 'api':
       return 'API通知';
+    case 'product':
+      return '商品通知';
     default:
       return '系统通知';
   }
@@ -112,6 +115,8 @@ const typeTag = (type?: string) => {
       return 'warning';
     case 'api':
       return 'info';
+    case 'product':
+      return 'success';
     default:
       return 'default';
   }
@@ -133,6 +138,8 @@ const typeIcon = (type?: string) => {
       return SafetyCertificateOutlined;
     case 'api':
       return ApiOutlined;
+    case 'product':
+      return AppstoreOutlined;
     default:
       return BellOutlined;
   }
@@ -468,6 +475,11 @@ const remove = (item: MemberMessage) => {
     background: rgba(19, 168, 168, 0.1);
   }
 
+  &.type-product .message-icon {
+    color: #eb2f96;
+    background: rgba(235, 47, 150, 0.1);
+  }
+
   &.type-system .message-icon {
     color: #8a8f99;
     background: rgba(138, 143, 153, 0.12);
@@ -584,6 +596,11 @@ html.van-theme-dark .message-item {
   &.type-api .message-icon {
     color: #5cdbd3;
     background: rgba(92, 219, 211, 0.12);
+  }
+
+  &.type-product .message-icon {
+    color: #ff85c0;
+    background: rgba(255, 133, 192, 0.12);
   }
 
   &.type-system .message-icon {
