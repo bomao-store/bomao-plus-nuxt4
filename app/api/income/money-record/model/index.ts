@@ -22,7 +22,8 @@ export interface MoneyRecord {
   // 记录收入类型、0:充值、1、消费")
   recordType?: number;
 
-  orderId?: number;
+  // 雪花ID，后端以字符串返回，避免 JS 精度丢失
+  orderId?: string;
 
   paymentType?: string;
 
