@@ -275,23 +275,26 @@ const remove = (item: MemberMessage) => {
 </script>
 
 <template>
-  <n-card :bordered="false" :content-style="{padding: '0 0 20px'}" style="margin-bottom: 20px">
-    <div class="message-toolbar">
-      <n-radio-group :value="activeTab" @update:value="onTabChange">
-        <n-radio-button value="all">全部消息</n-radio-button>
-        <n-radio-button value="unread">
-          未读消息{{ unreadCount > 0 ? ` (${unreadCount})` : '' }}
-        </n-radio-button>
-      </n-radio-group>
-      <n-button
-          quaternary
-          type="primary"
-          :disabled="unreadCount === 0"
-          @click="readAll"
-      >
-        全部已读
-      </n-button>
-    </div>
+  <n-card :bordered="false" :header-style="{ padding: '0' }" :content-style="{padding: '0'}">
+    <template #header>
+      <div class="message-toolbar">
+        <n-radio-group :value="activeTab" @update:value="onTabChange">
+          <n-radio-button value="all">全部消息</n-radio-button>
+          <n-radio-button value="unread">
+            未读消息{{ unreadCount > 0 ? ` (${unreadCount})` : '' }}
+          </n-radio-button>
+        </n-radio-group>
+        <n-button
+            quaternary
+            type="primary"
+            :disabled="unreadCount === 0"
+            @click="readAll"
+        >
+          全部已读
+        </n-button>
+      </div>
+    </template>
+
 
     <n-spin :show="loading">
       <div v-if="list.length > 0" class="message-list">
@@ -379,7 +382,7 @@ const remove = (item: MemberMessage) => {
   justify-content: space-between;
   gap: 15px;
   padding: 15px 20px;
-  border-bottom: 1px solid var(--bomaos-border-color);
+  border-bottom: var(--bomaos-border-color);
 }
 
 .message-list {
@@ -392,7 +395,7 @@ const remove = (item: MemberMessage) => {
   display: flex;
   gap: 12px;
   padding: 18px 20px;
-  border-bottom: 1px solid var(--bomaos-border-color);
+  border-bottom: var(--bomaos-border-color);
 
   &:last-child {
     border-bottom: none;
