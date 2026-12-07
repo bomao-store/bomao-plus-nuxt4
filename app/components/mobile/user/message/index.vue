@@ -2,6 +2,7 @@
 import dayjs from "dayjs";
 import {useDialog, useMessage} from "naive-ui";
 import {
+  ApiOutlined,
   BellOutlined,
   CrownOutlined,
   GiftOutlined,
@@ -82,6 +83,8 @@ const typeLabel = (type?: string) => {
       return '注册通知';
     case 'security':
       return '安全通知';
+    case 'api':
+      return 'API通知';
     default:
       return '系统通知';
   }
@@ -101,6 +104,8 @@ const typeIcon = (type?: string) => {
       return UserAddOutlined;
     case 'security':
       return SafetyCertificateOutlined;
+    case 'api':
+      return ApiOutlined;
     default:
       return BellOutlined;
   }
@@ -411,6 +416,11 @@ const remove = (item: MemberMessage) => {
       background: rgba(124, 77, 255, 0.1);
     }
 
+    &.type-api .mobile-message__icon {
+      color: #13a8a8;
+      background: rgba(19, 168, 168, 0.1);
+    }
+
     &.type-system .mobile-message__icon {
       color: #8a8f99;
       background: rgba(138, 143, 153, 0.12);
@@ -596,6 +606,11 @@ html.van-theme-dark .mobile-message__item {
   &.type-security .mobile-message__icon {
     color: #b7a6ff;
     background: rgba(183, 166, 255, 0.12);
+  }
+
+  &.type-api .mobile-message__icon {
+    color: #5cdbd3;
+    background: rgba(92, 219, 211, 0.12);
   }
 
   &.type-system .mobile-message__icon {
