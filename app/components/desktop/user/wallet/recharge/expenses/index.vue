@@ -5,6 +5,8 @@
       :loading="loading"
       :pagination="pagination"
       :bordered="true"
+      size="small"
+      :scroll="{ x: 660 }"
       @change="handleTableChange"
       row-key="id"
   >
@@ -24,7 +26,7 @@
       <template v-else-if="column.key === 'createTime'">
         <a-tooltip placement="topLeft">
           <template #title>{{ record.createTime }}</template>
-          {{ record.createTime }}
+          {{ formatTime(record.createTime) }}
         </a-tooltip>
       </template>
       <template v-else-if="column.key === 'paymentType'">
@@ -36,6 +38,7 @@
 
 <script setup lang="ts">
 import {onMounted, reactive, ref} from "vue";
+import dayjs from "dayjs";
 import {message} from "ant-design-vue";
 import type {MoneyRecord, MoneyRecordParam} from "@/api/income/money-record/model";
 import {pageMoneyRecords} from "~/api/income/money-record";
@@ -48,7 +51,7 @@ const columns = [
     title: "记录名称",
     dataIndex: "name",
     key: "name",
-    width: 150,
+    width: 110,
     ellipsis: true,
   },
   {
@@ -57,28 +60,28 @@ const columns = [
     key: "orderId",
     align: "center",
     ellipsis: true,
-    width: 100,
+    width: 170,
   },
   {
     title: "支付方式",
     dataIndex: "paymentType",
     key: "paymentType",
     align: "center",
-    width: 90,
+    width: 80,
   },
   {
     title: "消费金额",
     dataIndex: "money",
     key: "money",
     align: "center",
-    width: 90,
+    width: 80,
   },
   {
     title: "剩余金额",
     dataIndex: "balance",
     key: "balance",
     align: "center",
-    width: 90,
+    width: 80,
   },
   {
     title: "创建时间",
@@ -86,9 +89,12 @@ const columns = [
     key: "createTime",
     width: 140,
     align: "center",
-    ellipsis: true,
   }
 ];
+
+/** 格式化时间，去掉秒，避免窄容器内换行或截断 */
+const formatTime = (value?: string) =>
+    value ? dayjs(value).format('YYYY-MM-DD HH:mm') : '';
 
 /**
  * 数据源和状态
@@ -140,7 +146,10 @@ const handleTableChange = (paginationInfo) => {
  * 复制
  * @param value
  */
-const onCopy = (value: string) => {
+const onCopy = (value?: string) => {
+  if (!value) {
+    return;
+  }
   navigator.clipboard.writeText(value)
       .then(() => {
         message.success('复制成功')
