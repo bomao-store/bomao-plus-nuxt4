@@ -4,8 +4,8 @@ import type {PageParam} from '@/api';
  * 角色
  */
 export interface RechargeRecord {
-  // 充值ID
-  rechargeId?: number;
+  // 充值ID（雪花ID，后端以字符串返回）
+  rechargeId?: string;
 
   // 充值名称
   name?: string;
